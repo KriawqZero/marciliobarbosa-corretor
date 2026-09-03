@@ -520,3 +520,12 @@ If uncertain, choose the option that is:
 - more maintainable
 - easier for the project owner to keep evolving manually later
 
+
+---
+
+## Project docs
+
+Read these before touching infrastructure, caching, or the data layer:
+
+- `docs/INFRA.md` — deploy on Railway, runtime memory tuning, Prisma singleton, cache/revalidation contract, dependency policy. **Current state; keep it accurate.**
+- `docs/PLANO-SIMPLIFICACAO-REDESIGN-PERFORMANCE.md` — 07/2026 diagnosis and plan for the public site. Historical: parts of it are already applied.
