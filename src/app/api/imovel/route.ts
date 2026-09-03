@@ -1,18 +1,14 @@
 import { NextResponse } from "next/server";
 import { env } from "process";
-import { PrismaClient } from "@/generated/prisma/client";
 import {
   PropertyCity,
   PropertyPurpose,
   PropertyStatus,
   PropertyType,
 } from "@/generated/prisma/enums";
-import { PrismaPg } from "@prisma/adapter-pg";
+import { requirePrisma } from "@/lib/prisma";
+import { revalidatePropertyRoutes } from "@/lib/revalidate";
 import { moveObject, generateFinalPath, generateTempPath } from "@/lib/storage";
-
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),
-});
 
 type PropertyImageInput = {
   src: string;
@@ -109,6 +105,7 @@ function slugify(input: string): string {
 }
 
 async function generateUniqueSlug(baseSlug: string): Promise<string> {
+  const prisma = requirePrisma()
   const attemptBase = baseSlug.trim()
   let candidate = attemptBase
 
@@ -237,6 +234,7 @@ function isAuthorized(req: Request): boolean {
 
 export async function GET(req: Request) {
   try {
+    const prisma = requirePrisma();
     const url = new URL(req.url);
     const id = url.searchParams.get("id");
     const slug = url.searchParams.get("slug");
@@ -360,6 +358,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
+    const prisma = requirePrisma();
     if (!isAuthorized(req)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -540,6 +539,7 @@ export async function POST(req: Request) {
             });
 
             if (finalProperty) {
+              revalidatePropertyRoutes(finalProperty.slug);
               return NextResponse.json(
                 { property: serializeProperty(finalProperty) },
                 { status: 201 }
@@ -548,6 +548,7 @@ export async function POST(req: Request) {
           }
         }
 
+        revalidatePropertyRoutes(updatedProperty.slug);
         return NextResponse.json(
           { property: serializeProperty(updatedProperty) },
           { status: 201 }
@@ -555,6 +556,7 @@ export async function POST(req: Request) {
       }
     }
 
+    revalidatePropertyRoutes(property.slug);
     return NextResponse.json(
       { property: serializeProperty(property) },
       { status: 201 }
@@ -573,6 +575,7 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
+    const prisma = requirePrisma();
     if (!isAuthorized(req)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -683,6 +686,8 @@ export async function PUT(req: Request) {
       },
     });
 
+    revalidatePropertyRoutes(property?.slug);
+
     return NextResponse.json({
       property: property ? serializeProperty(property) : null,
     });
@@ -700,6 +705,7 @@ export async function PUT(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
+    const prisma = requirePrisma();
     if (!isAuthorized(req)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -729,7 +735,9 @@ export async function DELETE(req: Request) {
         ...(isNonEmptyString(id) ? { id } : {}),
         ...(isNonEmptyString(slug) ? { slug } : {}),
       },
-      select: { id: true },
+      // `slug` entra no select porque a invalidação de cache precisa saber qual
+      // página de detalhe derrubar.
+      select: { id: true, slug: true },
     });
 
     if (!existing) {
@@ -740,6 +748,8 @@ export async function DELETE(req: Request) {
     }
 
     await prisma.property.delete({ where: { id: existing.id } });
+
+    revalidatePropertyRoutes(existing.slug);
 
     return NextResponse.json({ message: "Imóvel removido com sucesso." });
   } catch (error) {

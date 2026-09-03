@@ -1,14 +1,8 @@
 import { NextResponse } from 'next/server';
 import { env } from 'process';
 
-import { PrismaPg } from '@prisma/adapter-pg';
-
-import { PrismaClient } from '@/generated/prisma/client';
+import { requirePrisma } from '@/lib/prisma';
 import { LeadChannel } from '@/generated/prisma/enums';
-
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),
-});
 
 function isAuthorized(req: Request): boolean {
   const authHeader = req.headers.get('Authorization');
@@ -29,6 +23,8 @@ export async function GET(req: Request) {
     if (!isAuthorized(req)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+
+    const prisma = requirePrisma();
 
     const url = new URL(req.url);
     const page = Math.max(Number(url.searchParams.get('page') || '1'), 1);

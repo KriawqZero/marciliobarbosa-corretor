@@ -4,14 +4,8 @@ import { NextResponse } from "next/server";
 // Assume prisma client is available at src/server/db/prisma and NOT globally in app/api
 
 import { env } from "process";
-import { PrismaClient } from "@/generated/prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
+import { requirePrisma } from "@/lib/prisma";
 import { hash } from "bcrypt";
-
-// Caution: Use singleton or equivalent if your project wraps PrismaClient, but for this example we'll init directly.
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),
-});
 
 // Strong typing for input
 type CreateUserInput = {
@@ -33,6 +27,8 @@ export async function POST(req: Request) {
     if (apiPassword !== env.API_PASSWORD) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    const prisma = requirePrisma();
 
     // Simple input validation
     if (

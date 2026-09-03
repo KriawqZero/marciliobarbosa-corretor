@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
   PURPOSE_OPTIONS,
   TYPE_OPTIONS,
@@ -39,10 +39,14 @@ export function FilterBar() {
   const [busca, setBusca] = useState(buscaAtual)
 
   // Ressincroniza quando a URL muda por fora do campo (voltar no navegador,
-  // remover um chip, "limpar tudo").
-  useEffect(() => {
+  // remover um chip, "limpar tudo"). O ajuste acontece durante o render, e não
+  // num efeito: o React reprocessa antes de pintar, sem o render em cascata que
+  // o `setState` dentro de `useEffect` provocava.
+  const [buscaSincronizada, setBuscaSincronizada] = useState(buscaAtual)
+  if (buscaAtual !== buscaSincronizada) {
+    setBuscaSincronizada(buscaAtual)
     setBusca(buscaAtual)
-  }, [buscaAtual])
+  }
 
   const pushWith = useCallback(
     (mutate: (params: URLSearchParams) => void) => {

@@ -1,13 +1,7 @@
 import { NextResponse } from 'next/server';
 import { env } from 'process';
 
-import { PrismaPg } from '@prisma/adapter-pg';
-
-import { PrismaClient } from '@/generated/prisma/client';
-
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),
-});
+import { requirePrisma } from '@/lib/prisma';
 
 function isAuthorized(req: Request): boolean {
   const authHeader = req.headers.get('Authorization');
@@ -21,6 +15,8 @@ export async function GET(req: Request) {
     if (!isAuthorized(req)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+
+    const prisma = requirePrisma();
 
     const now = new Date();
     const last7Days = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);

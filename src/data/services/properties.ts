@@ -1,22 +1,20 @@
-'use server';
+// `import 'server-only'`, e não `'use server'`. A diretiva transformava cada
+// função exportada daqui numa Server Action — endpoints POST públicos, entre
+// eles um `getProperties(filter)` que aceita filtro arbitrário. Todos os
+// consumidores deste módulo são Server Components e o sitemap, então nada
+// precisava da diretiva; o que ela produzia eram os erros
+// "Failed to find Server Action" no log sempre que um navegador com bundle
+// antigo tentava invocá-las.
+import 'server-only'
 import type { Property, PropertyFilter, CategoryMeta, PaginatedProperties } from '@/types'
 import { CATEGORIES } from '@/lib/constants'
-import { env } from 'process'
-import { PrismaClient } from '@/generated/prisma/client'
-import { PrismaPg } from '@prisma/adapter-pg'
+import { prisma } from '@/lib/prisma'
 import {
   PropertyCity,
   PropertyPurpose,
   PropertyStatus,
   PropertyType,
 } from '@/generated/prisma/enums'
-
-const prisma =
-  typeof env.DATABASE_URL === 'string' && env.DATABASE_URL.length > 0
-    ? new PrismaClient({
-        adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),
-      })
-    : null
 
 function cityToLabel(city: PropertyCity): Property['city'] {
   switch (city) {

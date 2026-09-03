@@ -14,8 +14,12 @@ import {
   SITE_NAME,
 } from '@/lib/constants'
 
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
+// Era `force-dynamic` + `revalidate = 0`, o que mandava toda visita ao banco
+// para renderizar a mesma home. O cadastro pelo app agora chama
+// `revalidatePropertyRoutes` (src/lib/revalidate.ts), então o imóvel novo
+// aparece na hora; os 5 minutos são só o teto para qualquer alteração que
+// escape desse caminho.
+export const revalidate = 300
 
 export const metadata: Metadata = buildMetadata({
   path: '/',
