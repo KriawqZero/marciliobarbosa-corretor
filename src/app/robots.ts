@@ -29,12 +29,12 @@ export default function robots(): MetadataRoute.Robots {
         /// resultados em JSON competindo com as páginas reais do imóvel.
         /// `/_next/static` fica liberado — bloquear CSS/JS faz o Google
         /// renderizar a página quebrada e avaliar mal a experiência móvel.
-        disallow: ['/api/'],
+        disallow: ['/api/', '/gestao'],
       },
       ...AI_CRAWLERS.map((userAgent) => ({
         userAgent,
         allow: '/',
-        disallow: ['/api/'],
+        disallow: ['/api/', '/gestao'],
       })),
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

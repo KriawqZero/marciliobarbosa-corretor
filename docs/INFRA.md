@@ -110,3 +110,19 @@ O arquivo principal guarda os fontes do site, o auxiliar inclui medições e
 scripts. Não publicar backups. Para recuperar o estado anterior da aplicação,
 usar a implantação de 15/10/2026 na Railway ou reconstruir os fontes salvos.
 O rollback de código não exige restauração do banco nem alterações no bucket.
+
+## Captação e atendimento
+
+A migração aditiva `20261219160500_atendimento` deve preceder a versão com
+a fila. O comando de aplicação é `pnpm exec prisma migrate deploy`. O projeto
+versiona o cliente Prisma em `src/generated/prisma`. Depois de alterar o
+schema, regenerá-lo antes de compilar e conferir o diff da migração.
+
+As páginas `/contato`, `/imovel/[slug]`, `/imoveis` e `/imoveis/[categoria]`
+consultam `GET /api/leads/status` separadamente no navegador. O estado é
+privado e sem cache. O POST também consulta o estado no servidor. A gestão
+e as solicitações do cliente não invalidam o catálogo nem alteram mídia.
+O aplicativo móvel continua lendo a resposta histórica do GET com Bearer.
+
+O [guia de atendimento](ATENDIMENTO.md) cobre ativação, variáveis opcionais,
+verificações, revogação e retorno à versão conciliada.

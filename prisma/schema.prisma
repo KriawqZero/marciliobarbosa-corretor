@@ -43,6 +43,7 @@ enum UserRole {
 }
 
 model User {
+  leadAccess LeadAccess?
   id                  String            @id @default(cuid())
   email               String            @unique
   passwordHash        String
@@ -144,6 +145,66 @@ model Lead {
 
   createdAt   DateTime    @default(now())
 
+  protocol     String? @unique
+  requestId    String? @unique
+  source       String @default("site")
+  intent       String @default("duvida")
+  period       String @default("qualquer")
+  stage        String @default("novo")
+  test         Boolean @default(false)
+  version      Int @default(0)
+  nextAt       DateTime?
+  firstReplyAt DateTime?
+  ownerId      String?
+  owner        LeadAccess? @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  history      LeadEvent[]
+  alert        LeadAlert?
+
+  @@index([stage, nextAt])
   @@index([createdAt])
   @@index([propertyId])
+}
+
+// A função no app legado não concede permissão na fila de atendimento.
+model LeadAccess {
+  id          String @id @default(cuid())
+  role        String @unique
+  inviteHash  String? @unique
+  inviteUntil DateTime?
+  userId      String? @unique
+  user        User? @relation(fields: [userId], references: [id], onDelete: Restrict)
+  enabled     Boolean @default(false)
+  disabled    Boolean @default(false)
+  sessions    LeadSession[]
+  cases       Lead[]
+  actions     LeadEvent[]
+}
+
+model LeadSession {
+  digest    String @id
+  accessId  String
+  access    LeadAccess @relation(fields: [accessId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model LeadEvent {
+  id        String @id @default(cuid())
+  leadId    String
+  lead      Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actor     LeadAccess? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  stage     String
+  note      String?
+  createdAt DateTime @default(now())
+  @@index([leadId,createdAt])
+}
+
+model LeadAlert {
+  leadId   String @id
+  lead     Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  attempts Int @default(0)
+  dueAt    DateTime @default(now())
+  sentAt   DateTime?
+  @@index([sentAt,dueAt])
 }

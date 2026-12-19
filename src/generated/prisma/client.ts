@@ -61,3 +61,23 @@ export type PropertyImage = Prisma.PropertyImageModel
  * 
  */
 export type Lead = Prisma.LeadModel
+/**
+ * Model LeadAccess
+ * 
+ */
+export type LeadAccess = Prisma.LeadAccessModel
+/**
+ * Model LeadSession
+ * 
+ */
+export type LeadSession = Prisma.LeadSessionModel
+/**
+ * Model LeadEvent
+ * 
+ */
+export type LeadEvent = Prisma.LeadEventModel
+/**
+ * Model LeadAlert
+ * 
+ */
+export type LeadAlert = Prisma.LeadAlertModel

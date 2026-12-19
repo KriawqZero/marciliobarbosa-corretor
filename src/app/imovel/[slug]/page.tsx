@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Container } from '@/components/layout/container'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
+import { LeadRequest } from '@/components/leads/lead-request'
+import { SearchRequest } from '@/components/leads/search-request'
 import { PropertyGallery } from '@/components/property/property-gallery'
 import { PropertyFeatures } from '@/components/property/property-features'
 import { PropertyDescription } from '@/components/property/property-description'
@@ -267,6 +269,15 @@ export default async function ImovelPage({ params }: PageProps) {
                 title={property.title}
               />
             </div>
+
+            {property.status === 'disponivel' ? (
+              <LeadRequest key={property.id} context="property" propertyId={property.id} />
+            ) : (
+              <SearchRequest
+                unavailable
+                filter={{ type: property.type, purpose: property.purpose, citySlug: property.citySlug }}
+              />
+            )}
 
             <div className="mt-8">
               <h2 className="mb-4 text-xl font-bold text-cinza-900">

@@ -34,7 +34,7 @@ export default function PrivacidadePage() {
             Política de Privacidade
           </h1>
           <p className="mt-2 text-sm text-cinza-600">
-            Última atualização: 28 de julho de 2026
+            Atualizada em 19 de dezembro de 2026
           </p>
 
           <div className="mt-8 space-y-8 leading-relaxed text-cinza-600">
@@ -64,32 +64,29 @@ export default function PrivacidadePage() {
               <h2 className="mb-3 text-xl font-bold text-cinza-900">
                 Quais dados são coletados
               </h2>
-              <p>
-                Somente os que você mesmo digita ou envia ao entrar em contato:
-              </p>
-              <ul className="mt-3 space-y-2 pl-5">
+              <ul className="space-y-2 pl-5">
                 <li className="list-disc">
-                  <strong className="text-cinza-900">Nome, telefone e mensagem</strong>,
-                  quando você preenche o formulário da página de contato.
+                  No formulário, recebemos seu primeiro nome, o telefone ou
+                  e-mail escolhido para retorno, sua preferência de horário,
+                  o motivo do pedido e a mensagem que você decidir enviar.
                 </li>
                 <li className="list-disc">
-                  <strong className="text-cinza-900">Número de WhatsApp e conteúdo da conversa</strong>,
-                  quando você clica em um dos botões de WhatsApp. Essa conversa
-                  acontece dentro do WhatsApp e segue também as regras dele.
+                  O pedido inclui um protocolo, a data e a hora, o imóvel de
+                  interesse quando aplicável e o canal de origem indicado no
+                  link do anúncio, quando reconhecido. Se você pedir ajuda numa
+                  busca, pode revisar os filtros sugeridos na mensagem antes de enviar.
                 </li>
                 <li className="list-disc">
-                  <strong className="text-cinza-900">Qual imóvel motivou o contato</strong>,
-                  quando o botão parte de um anúncio específico.
+                  Quando você envia uma mensagem pelo WhatsApp, a conversa e o
+                  número ficam nesse canal, sujeito às regras próprias do serviço.
+                  O site não lê as mensagens.
                 </li>
               </ul>
               <p className="mt-3">
-                O site{' '}
-                <strong className="text-cinza-900">
-                  não usa cookies de rastreamento, não tem pixel de rede social
-                  e não faz perfil de navegação
-                </strong>
-                . Navegar pelo catálogo sem entrar em contato não gera nenhum
-                registro pessoal.
+                Para evitar envios abusivos, usamos o endereço IP para gerar
+                um identificador temporário, mantido em memória por até 15 minutos.
+                Ele não faz parte do seu cadastro. O site não usa cookies de
+                rastreamento nem pixels de redes sociais.
               </p>
             </div>
 
@@ -98,9 +95,11 @@ export default function PrivacidadePage() {
                 Para que servem
               </h2>
               <p>
-                Exclusivamente para responder você e conduzir a negociação do
-                imóvel: retornar o contato, enviar opções que combinem com o que
-                você procura, agendar visita e acompanhar a documentação.
+                O corretor usa seus dados para responder ao pedido, organizar
+                retornos, sugerir opções que você solicitou, combinar visitas
+                e acompanhar uma eventual negociação. O histórico de atendimento
+                registra etapas e horários. Enviar um pedido não inscreve você
+                em uma lista de publicidade.
               </p>
               <p className="mt-3">
                 Seus dados{' '}
@@ -120,7 +119,7 @@ export default function PrivacidadePage() {
                 Com que base legal
               </h2>
               <p>
-                O tratamento se apoia no artigo 7º da Lei 13.709/2018 (LGPD):
+                O tratamento se apoia no artigo 7º da Lei 13.709/2018 (LGPD).
               </p>
               <ul className="mt-3 space-y-2 pl-5">
                 <li className="list-disc">
@@ -187,13 +186,17 @@ export default function PrivacidadePage() {
                 Segurança e serviços de terceiros
               </h2>
               <p>
-                O site trafega inteiramente em HTTPS e os dados ficam em
-                servidor de acesso restrito ao corretor. Dois serviços externos
-                participam da operação: a{' '}
-                <strong className="text-cinza-900">hospedagem</strong>, que
-                mantém o site e o banco de dados no ar, e o{' '}
-                <strong className="text-cinza-900">WhatsApp</strong>, quando a
-                conversa acontece por lá.
+                O site usa HTTPS. Na área de atendimento, apenas o corretor
+                tem acesso aos dados de contato e às mensagens. Quem acompanha
+                a operação vê totais, sem identificar os interessados. O painel
+                privado usa um cookie de sessão para autenticar o acesso.
+              </p>
+              <p className="mt-3">
+                A hospedagem mantém o site e o banco de dados. Quando ativados,
+                avisos internos por e-mail informam o corretor sobre novos pedidos
+                sem incluir os dados do interessado. Se você escolher o retorno
+                por e-mail, o provedor processa o endereço e o conteúdo necessários
+                para entregar a resposta.
               </p>
             </div>
 

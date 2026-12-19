@@ -12,7 +12,7 @@ import { getWhatsAppLink } from '@/lib/whatsapp'
 /// abria uma conversa em que o corretor não sabe de qual imóvel se trata.
 ///
 /// Some também no contato, onde a página inteira é o CTA.
-const ROTAS_COM_CTA_PROPRIO = [/^\/imovel\//, /^\/contato$/]
+const ROTAS_COM_CTA_PROPRIO = [/^\/gestao/, /^\/imovel\//, /^\/contato$/]
 
 export function WhatsAppCTA() {
   const pathname = usePathname()

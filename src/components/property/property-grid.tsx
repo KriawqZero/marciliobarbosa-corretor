@@ -4,12 +4,14 @@ import { EmptyState } from '@/components/shared/empty-state'
 
 interface PropertyGridProps {
   properties: Property[]
+  source?: string
   emptyTitle?: string
   emptyDescription?: string
 }
 
 export function PropertyGrid({
   properties,
+  source,
   emptyTitle,
   emptyDescription,
 }: PropertyGridProps) {
@@ -22,6 +24,7 @@ export function PropertyGrid({
         <PropertyCard
           key={property.id}
           property={property}
+          source={source}
           priority={index === 0}
         />
       ))}

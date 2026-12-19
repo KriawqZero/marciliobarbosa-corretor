@@ -2,7 +2,9 @@ import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { Container } from '@/components/layout/container'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
+import { SearchRequest } from '@/components/leads/search-request'
 import { PropertyGrid } from '@/components/property/property-grid'
+import { getLeadSource } from '@/lib/lead-source'
 import { FilterBar } from '@/components/search/filter-bar'
 import { SortSelect } from '@/components/search/sort-select'
 import { PropertyGridSkeleton } from '@/components/shared/loading-skeleton'
@@ -111,7 +113,11 @@ async function PropertyList({ searchParams }: { searchParams: Record<string, str
         </Suspense>
       </div>
 
-      <PropertyGrid properties={paged.items} />
+      <PropertyGrid
+        properties={paged.items}
+        source={getLeadSource(searchParams.ref, searchParams.utm_source)}
+      />
+      {paged.total === 0 && <SearchRequest filter={filter} />}
       <Pagination
         basePath={BASE_PATH}
         searchParams={searchParams}

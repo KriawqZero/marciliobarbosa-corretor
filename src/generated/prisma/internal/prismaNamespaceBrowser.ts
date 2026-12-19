@@ -54,7 +54,11 @@ export const ModelName = {
   User: 'User',
   Property: 'Property',
   PropertyImage: 'PropertyImage',
-  Lead: 'Lead'
+  Lead: 'Lead',
+  LeadAccess: 'LeadAccess',
+  LeadSession: 'LeadSession',
+  LeadEvent: 'LeadEvent',
+  LeadAlert: 'LeadAlert'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -140,10 +144,65 @@ export const LeadScalarFieldEnum = {
   message: 'message',
   channel: 'channel',
   propertyId: 'propertyId',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  protocol: 'protocol',
+  requestId: 'requestId',
+  source: 'source',
+  intent: 'intent',
+  period: 'period',
+  stage: 'stage',
+  test: 'test',
+  version: 'version',
+  nextAt: 'nextAt',
+  firstReplyAt: 'firstReplyAt',
+  ownerId: 'ownerId'
 } as const
 
 export type LeadScalarFieldEnum = (typeof LeadScalarFieldEnum)[keyof typeof LeadScalarFieldEnum]
+
+
+export const LeadAccessScalarFieldEnum = {
+  id: 'id',
+  role: 'role',
+  inviteHash: 'inviteHash',
+  inviteUntil: 'inviteUntil',
+  userId: 'userId',
+  enabled: 'enabled',
+  disabled: 'disabled'
+} as const
+
+export type LeadAccessScalarFieldEnum = (typeof LeadAccessScalarFieldEnum)[keyof typeof LeadAccessScalarFieldEnum]
+
+
+export const LeadSessionScalarFieldEnum = {
+  digest: 'digest',
+  accessId: 'accessId',
+  expiresAt: 'expiresAt'
+} as const
+
+export type LeadSessionScalarFieldEnum = (typeof LeadSessionScalarFieldEnum)[keyof typeof LeadSessionScalarFieldEnum]
+
+
+export const LeadEventScalarFieldEnum = {
+  id: 'id',
+  leadId: 'leadId',
+  actorId: 'actorId',
+  stage: 'stage',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type LeadEventScalarFieldEnum = (typeof LeadEventScalarFieldEnum)[keyof typeof LeadEventScalarFieldEnum]
+
+
+export const LeadAlertScalarFieldEnum = {
+  leadId: 'leadId',
+  attempts: 'attempts',
+  dueAt: 'dueAt',
+  sentAt: 'sentAt'
+} as const
+
+export type LeadAlertScalarFieldEnum = (typeof LeadAlertScalarFieldEnum)[keyof typeof LeadAlertScalarFieldEnum]
 
 
 export const SortOrder = {

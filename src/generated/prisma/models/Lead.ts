@@ -20,8 +20,18 @@ export type LeadModel = runtime.Types.Result.DefaultSelection<Prisma.$LeadPayloa
 
 export type AggregateLead = {
   _count: LeadCountAggregateOutputType | null
+  _avg: LeadAvgAggregateOutputType | null
+  _sum: LeadSumAggregateOutputType | null
   _min: LeadMinAggregateOutputType | null
   _max: LeadMaxAggregateOutputType | null
+}
+
+export type LeadAvgAggregateOutputType = {
+  version: number | null
+}
+
+export type LeadSumAggregateOutputType = {
+  version: number | null
 }
 
 export type LeadMinAggregateOutputType = {
@@ -33,6 +43,17 @@ export type LeadMinAggregateOutputType = {
   channel: $Enums.LeadChannel | null
   propertyId: string | null
   createdAt: Date | null
+  protocol: string | null
+  requestId: string | null
+  source: string | null
+  intent: string | null
+  period: string | null
+  stage: string | null
+  test: boolean | null
+  version: number | null
+  nextAt: Date | null
+  firstReplyAt: Date | null
+  ownerId: string | null
 }
 
 export type LeadMaxAggregateOutputType = {
@@ -44,6 +65,17 @@ export type LeadMaxAggregateOutputType = {
   channel: $Enums.LeadChannel | null
   propertyId: string | null
   createdAt: Date | null
+  protocol: string | null
+  requestId: string | null
+  source: string | null
+  intent: string | null
+  period: string | null
+  stage: string | null
+  test: boolean | null
+  version: number | null
+  nextAt: Date | null
+  firstReplyAt: Date | null
+  ownerId: string | null
 }
 
 export type LeadCountAggregateOutputType = {
@@ -55,9 +87,28 @@ export type LeadCountAggregateOutputType = {
   channel: number
   propertyId: number
   createdAt: number
+  protocol: number
+  requestId: number
+  source: number
+  intent: number
+  period: number
+  stage: number
+  test: number
+  version: number
+  nextAt: number
+  firstReplyAt: number
+  ownerId: number
   _all: number
 }
 
+
+export type LeadAvgAggregateInputType = {
+  version?: true
+}
+
+export type LeadSumAggregateInputType = {
+  version?: true
+}
 
 export type LeadMinAggregateInputType = {
   id?: true
@@ -68,6 +119,17 @@ export type LeadMinAggregateInputType = {
   channel?: true
   propertyId?: true
   createdAt?: true
+  protocol?: true
+  requestId?: true
+  source?: true
+  intent?: true
+  period?: true
+  stage?: true
+  test?: true
+  version?: true
+  nextAt?: true
+  firstReplyAt?: true
+  ownerId?: true
 }
 
 export type LeadMaxAggregateInputType = {
@@ -79,6 +141,17 @@ export type LeadMaxAggregateInputType = {
   channel?: true
   propertyId?: true
   createdAt?: true
+  protocol?: true
+  requestId?: true
+  source?: true
+  intent?: true
+  period?: true
+  stage?: true
+  test?: true
+  version?: true
+  nextAt?: true
+  firstReplyAt?: true
+  ownerId?: true
 }
 
 export type LeadCountAggregateInputType = {
@@ -90,6 +163,17 @@ export type LeadCountAggregateInputType = {
   channel?: true
   propertyId?: true
   createdAt?: true
+  protocol?: true
+  requestId?: true
+  source?: true
+  intent?: true
+  period?: true
+  stage?: true
+  test?: true
+  version?: true
+  nextAt?: true
+  firstReplyAt?: true
+  ownerId?: true
   _all?: true
 }
 
@@ -131,6 +215,18 @@ export type LeadAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: LeadAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: LeadSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: LeadMinAggregateInputType
@@ -161,6 +257,8 @@ export type LeadGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: LeadCountAggregateInputType | true
+  _avg?: LeadAvgAggregateInputType
+  _sum?: LeadSumAggregateInputType
   _min?: LeadMinAggregateInputType
   _max?: LeadMaxAggregateInputType
 }
@@ -174,7 +272,20 @@ export type LeadGroupByOutputType = {
   channel: $Enums.LeadChannel
   propertyId: string | null
   createdAt: Date
+  protocol: string | null
+  requestId: string | null
+  source: string
+  intent: string
+  period: string
+  stage: string
+  test: boolean
+  version: number
+  nextAt: Date | null
+  firstReplyAt: Date | null
+  ownerId: string | null
   _count: LeadCountAggregateOutputType | null
+  _avg: LeadAvgAggregateOutputType | null
+  _sum: LeadSumAggregateOutputType | null
   _min: LeadMinAggregateOutputType | null
   _max: LeadMaxAggregateOutputType | null
 }
@@ -206,7 +317,21 @@ export type LeadWhereInput = {
   channel?: Prisma.EnumLeadChannelFilter<"Lead"> | $Enums.LeadChannel
   propertyId?: Prisma.StringNullableFilter<"Lead"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
+  protocol?: Prisma.StringNullableFilter<"Lead"> | string | null
+  requestId?: Prisma.StringNullableFilter<"Lead"> | string | null
+  source?: Prisma.StringFilter<"Lead"> | string
+  intent?: Prisma.StringFilter<"Lead"> | string
+  period?: Prisma.StringFilter<"Lead"> | string
+  stage?: Prisma.StringFilter<"Lead"> | string
+  test?: Prisma.BoolFilter<"Lead"> | boolean
+  version?: Prisma.IntFilter<"Lead"> | number
+  nextAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
+  firstReplyAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
+  ownerId?: Prisma.StringNullableFilter<"Lead"> | string | null
   property?: Prisma.XOR<Prisma.PropertyNullableScalarRelationFilter, Prisma.PropertyWhereInput> | null
+  owner?: Prisma.XOR<Prisma.LeadAccessNullableScalarRelationFilter, Prisma.LeadAccessWhereInput> | null
+  history?: Prisma.LeadEventListRelationFilter
+  alert?: Prisma.XOR<Prisma.LeadAlertNullableScalarRelationFilter, Prisma.LeadAlertWhereInput> | null
 }
 
 export type LeadOrderByWithRelationInput = {
@@ -218,11 +343,27 @@ export type LeadOrderByWithRelationInput = {
   channel?: Prisma.SortOrder
   propertyId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  protocol?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestId?: Prisma.SortOrderInput | Prisma.SortOrder
+  source?: Prisma.SortOrder
+  intent?: Prisma.SortOrder
+  period?: Prisma.SortOrder
+  stage?: Prisma.SortOrder
+  test?: Prisma.SortOrder
+  version?: Prisma.SortOrder
+  nextAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  firstReplyAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownerId?: Prisma.SortOrderInput | Prisma.SortOrder
   property?: Prisma.PropertyOrderByWithRelationInput
+  owner?: Prisma.LeadAccessOrderByWithRelationInput
+  history?: Prisma.LeadEventOrderByRelationAggregateInput
+  alert?: Prisma.LeadAlertOrderByWithRelationInput
 }
 
 export type LeadWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  protocol?: string
+  requestId?: string
   AND?: Prisma.LeadWhereInput | Prisma.LeadWhereInput[]
   OR?: Prisma.LeadWhereInput[]
   NOT?: Prisma.LeadWhereInput | Prisma.LeadWhereInput[]
@@ -233,8 +374,20 @@ export type LeadWhereUniqueInput = Prisma.AtLeast<{
   channel?: Prisma.EnumLeadChannelFilter<"Lead"> | $Enums.LeadChannel
   propertyId?: Prisma.StringNullableFilter<"Lead"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
+  source?: Prisma.StringFilter<"Lead"> | string
+  intent?: Prisma.StringFilter<"Lead"> | string
+  period?: Prisma.StringFilter<"Lead"> | string
+  stage?: Prisma.StringFilter<"Lead"> | string
+  test?: Prisma.BoolFilter<"Lead"> | boolean
+  version?: Prisma.IntFilter<"Lead"> | number
+  nextAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
+  firstReplyAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
+  ownerId?: Prisma.StringNullableFilter<"Lead"> | string | null
   property?: Prisma.XOR<Prisma.PropertyNullableScalarRelationFilter, Prisma.PropertyWhereInput> | null
-}, "id">
+  owner?: Prisma.XOR<Prisma.LeadAccessNullableScalarRelationFilter, Prisma.LeadAccessWhereInput> | null
+  history?: Prisma.LeadEventListRelationFilter
+  alert?: Prisma.XOR<Prisma.LeadAlertNullableScalarRelationFilter, Prisma.LeadAlertWhereInput> | null
+}, "id" | "protocol" | "requestId">
 
 export type LeadOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -245,9 +398,22 @@ export type LeadOrderByWithAggregationInput = {
   channel?: Prisma.SortOrder
   propertyId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  protocol?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestId?: Prisma.SortOrderInput | Prisma.SortOrder
+  source?: Prisma.SortOrder
+  intent?: Prisma.SortOrder
+  period?: Prisma.SortOrder
+  stage?: Prisma.SortOrder
+  test?: Prisma.SortOrder
+  version?: Prisma.SortOrder
+  nextAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  firstReplyAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownerId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.LeadCountOrderByAggregateInput
+  _avg?: Prisma.LeadAvgOrderByAggregateInput
   _max?: Prisma.LeadMaxOrderByAggregateInput
   _min?: Prisma.LeadMinOrderByAggregateInput
+  _sum?: Prisma.LeadSumOrderByAggregateInput
 }
 
 export type LeadScalarWhereWithAggregatesInput = {
@@ -262,6 +428,17 @@ export type LeadScalarWhereWithAggregatesInput = {
   channel?: Prisma.EnumLeadChannelWithAggregatesFilter<"Lead"> | $Enums.LeadChannel
   propertyId?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Lead"> | Date | string
+  protocol?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
+  requestId?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
+  source?: Prisma.StringWithAggregatesFilter<"Lead"> | string
+  intent?: Prisma.StringWithAggregatesFilter<"Lead"> | string
+  period?: Prisma.StringWithAggregatesFilter<"Lead"> | string
+  stage?: Prisma.StringWithAggregatesFilter<"Lead"> | string
+  test?: Prisma.BoolWithAggregatesFilter<"Lead"> | boolean
+  version?: Prisma.IntWithAggregatesFilter<"Lead"> | number
+  nextAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Lead"> | Date | string | null
+  firstReplyAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Lead"> | Date | string | null
+  ownerId?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
 }
 
 export type LeadCreateInput = {
@@ -272,7 +449,20 @@ export type LeadCreateInput = {
   message: string
   channel?: $Enums.LeadChannel
   createdAt?: Date | string
+  protocol?: string | null
+  requestId?: string | null
+  source?: string
+  intent?: string
+  period?: string
+  stage?: string
+  test?: boolean
+  version?: number
+  nextAt?: Date | string | null
+  firstReplyAt?: Date | string | null
   property?: Prisma.PropertyCreateNestedOneWithoutLeadsInput
+  owner?: Prisma.LeadAccessCreateNestedOneWithoutCasesInput
+  history?: Prisma.LeadEventCreateNestedManyWithoutLeadInput
+  alert?: Prisma.LeadAlertCreateNestedOneWithoutLeadInput
 }
 
 export type LeadUncheckedCreateInput = {
@@ -284,6 +474,19 @@ export type LeadUncheckedCreateInput = {
   channel?: $Enums.LeadChannel
   propertyId?: string | null
   createdAt?: Date | string
+  protocol?: string | null
+  requestId?: string | null
+  source?: string
+  intent?: string
+  period?: string
+  stage?: string
+  test?: boolean
+  version?: number
+  nextAt?: Date | string | null
+  firstReplyAt?: Date | string | null
+  ownerId?: string | null
+  history?: Prisma.LeadEventUncheckedCreateNestedManyWithoutLeadInput
+  alert?: Prisma.LeadAlertUncheckedCreateNestedOneWithoutLeadInput
 }
 
 export type LeadUpdateInput = {
@@ -294,7 +497,20 @@ export type LeadUpdateInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  intent?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.StringFieldUpdateOperationsInput | string
+  stage?: Prisma.StringFieldUpdateOperationsInput | string
+  test?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  firstReplyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   property?: Prisma.PropertyUpdateOneWithoutLeadsNestedInput
+  owner?: Prisma.LeadAccessUpdateOneWithoutCasesNestedInput
+  history?: Prisma.LeadEventUpdateManyWithoutLeadNestedInput
+  alert?: Prisma.LeadAlertUpdateOneWithoutLeadNestedInput
 }
 
 export type LeadUncheckedUpdateInput = {
@@ -306,6 +522,19 @@ export type LeadUncheckedUpdateInput = {
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   propertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  intent?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.StringFieldUpdateOperationsInput | string
+  stage?: Prisma.StringFieldUpdateOperationsInput | string
+  test?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  firstReplyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  history?: Prisma.LeadEventUncheckedUpdateManyWithoutLeadNestedInput
+  alert?: Prisma.LeadAlertUncheckedUpdateOneWithoutLeadNestedInput
 }
 
 export type LeadCreateManyInput = {
@@ -317,6 +546,17 @@ export type LeadCreateManyInput = {
   channel?: $Enums.LeadChannel
   propertyId?: string | null
   createdAt?: Date | string
+  protocol?: string | null
+  requestId?: string | null
+  source?: string
+  intent?: string
+  period?: string
+  stage?: string
+  test?: boolean
+  version?: number
+  nextAt?: Date | string | null
+  firstReplyAt?: Date | string | null
+  ownerId?: string | null
 }
 
 export type LeadUpdateManyMutationInput = {
@@ -327,6 +567,16 @@ export type LeadUpdateManyMutationInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  intent?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.StringFieldUpdateOperationsInput | string
+  stage?: Prisma.StringFieldUpdateOperationsInput | string
+  test?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  firstReplyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type LeadUncheckedUpdateManyInput = {
@@ -338,6 +588,17 @@ export type LeadUncheckedUpdateManyInput = {
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   propertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  intent?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.StringFieldUpdateOperationsInput | string
+  stage?: Prisma.StringFieldUpdateOperationsInput | string
+  test?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  firstReplyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type LeadListRelationFilter = {
@@ -359,6 +620,21 @@ export type LeadCountOrderByAggregateInput = {
   channel?: Prisma.SortOrder
   propertyId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  protocol?: Prisma.SortOrder
+  requestId?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  intent?: Prisma.SortOrder
+  period?: Prisma.SortOrder
+  stage?: Prisma.SortOrder
+  test?: Prisma.SortOrder
+  version?: Prisma.SortOrder
+  nextAt?: Prisma.SortOrder
+  firstReplyAt?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrder
+}
+
+export type LeadAvgOrderByAggregateInput = {
+  version?: Prisma.SortOrder
 }
 
 export type LeadMaxOrderByAggregateInput = {
@@ -370,6 +646,17 @@ export type LeadMaxOrderByAggregateInput = {
   channel?: Prisma.SortOrder
   propertyId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  protocol?: Prisma.SortOrder
+  requestId?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  intent?: Prisma.SortOrder
+  period?: Prisma.SortOrder
+  stage?: Prisma.SortOrder
+  test?: Prisma.SortOrder
+  version?: Prisma.SortOrder
+  nextAt?: Prisma.SortOrder
+  firstReplyAt?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrder
 }
 
 export type LeadMinOrderByAggregateInput = {
@@ -381,6 +668,26 @@ export type LeadMinOrderByAggregateInput = {
   channel?: Prisma.SortOrder
   propertyId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  protocol?: Prisma.SortOrder
+  requestId?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  intent?: Prisma.SortOrder
+  period?: Prisma.SortOrder
+  stage?: Prisma.SortOrder
+  test?: Prisma.SortOrder
+  version?: Prisma.SortOrder
+  nextAt?: Prisma.SortOrder
+  firstReplyAt?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrder
+}
+
+export type LeadSumOrderByAggregateInput = {
+  version?: Prisma.SortOrder
+}
+
+export type LeadScalarRelationFilter = {
+  is?: Prisma.LeadWhereInput
+  isNot?: Prisma.LeadWhereInput
 }
 
 export type LeadCreateNestedManyWithoutPropertyInput = {
@@ -429,6 +736,80 @@ export type EnumLeadChannelFieldUpdateOperationsInput = {
   set?: $Enums.LeadChannel
 }
 
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
+export type LeadCreateNestedManyWithoutOwnerInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutOwnerInput, Prisma.LeadUncheckedCreateWithoutOwnerInput> | Prisma.LeadCreateWithoutOwnerInput[] | Prisma.LeadUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutOwnerInput | Prisma.LeadCreateOrConnectWithoutOwnerInput[]
+  createMany?: Prisma.LeadCreateManyOwnerInputEnvelope
+  connect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+}
+
+export type LeadUncheckedCreateNestedManyWithoutOwnerInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutOwnerInput, Prisma.LeadUncheckedCreateWithoutOwnerInput> | Prisma.LeadCreateWithoutOwnerInput[] | Prisma.LeadUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutOwnerInput | Prisma.LeadCreateOrConnectWithoutOwnerInput[]
+  createMany?: Prisma.LeadCreateManyOwnerInputEnvelope
+  connect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+}
+
+export type LeadUpdateManyWithoutOwnerNestedInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutOwnerInput, Prisma.LeadUncheckedCreateWithoutOwnerInput> | Prisma.LeadCreateWithoutOwnerInput[] | Prisma.LeadUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutOwnerInput | Prisma.LeadCreateOrConnectWithoutOwnerInput[]
+  upsert?: Prisma.LeadUpsertWithWhereUniqueWithoutOwnerInput | Prisma.LeadUpsertWithWhereUniqueWithoutOwnerInput[]
+  createMany?: Prisma.LeadCreateManyOwnerInputEnvelope
+  set?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  disconnect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  delete?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  connect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  update?: Prisma.LeadUpdateWithWhereUniqueWithoutOwnerInput | Prisma.LeadUpdateWithWhereUniqueWithoutOwnerInput[]
+  updateMany?: Prisma.LeadUpdateManyWithWhereWithoutOwnerInput | Prisma.LeadUpdateManyWithWhereWithoutOwnerInput[]
+  deleteMany?: Prisma.LeadScalarWhereInput | Prisma.LeadScalarWhereInput[]
+}
+
+export type LeadUncheckedUpdateManyWithoutOwnerNestedInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutOwnerInput, Prisma.LeadUncheckedCreateWithoutOwnerInput> | Prisma.LeadCreateWithoutOwnerInput[] | Prisma.LeadUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutOwnerInput | Prisma.LeadCreateOrConnectWithoutOwnerInput[]
+  upsert?: Prisma.LeadUpsertWithWhereUniqueWithoutOwnerInput | Prisma.LeadUpsertWithWhereUniqueWithoutOwnerInput[]
+  createMany?: Prisma.LeadCreateManyOwnerInputEnvelope
+  set?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  disconnect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  delete?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  connect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  update?: Prisma.LeadUpdateWithWhereUniqueWithoutOwnerInput | Prisma.LeadUpdateWithWhereUniqueWithoutOwnerInput[]
+  updateMany?: Prisma.LeadUpdateManyWithWhereWithoutOwnerInput | Prisma.LeadUpdateManyWithWhereWithoutOwnerInput[]
+  deleteMany?: Prisma.LeadScalarWhereInput | Prisma.LeadScalarWhereInput[]
+}
+
+export type LeadCreateNestedOneWithoutHistoryInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutHistoryInput, Prisma.LeadUncheckedCreateWithoutHistoryInput>
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutHistoryInput
+  connect?: Prisma.LeadWhereUniqueInput
+}
+
+export type LeadUpdateOneRequiredWithoutHistoryNestedInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutHistoryInput, Prisma.LeadUncheckedCreateWithoutHistoryInput>
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutHistoryInput
+  upsert?: Prisma.LeadUpsertWithoutHistoryInput
+  connect?: Prisma.LeadWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LeadUpdateToOneWithWhereWithoutHistoryInput, Prisma.LeadUpdateWithoutHistoryInput>, Prisma.LeadUncheckedUpdateWithoutHistoryInput>
+}
+
+export type LeadCreateNestedOneWithoutAlertInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutAlertInput, Prisma.LeadUncheckedCreateWithoutAlertInput>
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutAlertInput
+  connect?: Prisma.LeadWhereUniqueInput
+}
+
+export type LeadUpdateOneRequiredWithoutAlertNestedInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutAlertInput, Prisma.LeadUncheckedCreateWithoutAlertInput>
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutAlertInput
+  upsert?: Prisma.LeadUpsertWithoutAlertInput
+  connect?: Prisma.LeadWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LeadUpdateToOneWithWhereWithoutAlertInput, Prisma.LeadUpdateWithoutAlertInput>, Prisma.LeadUncheckedUpdateWithoutAlertInput>
+}
+
 export type LeadCreateWithoutPropertyInput = {
   id?: string
   name: string
@@ -437,6 +818,19 @@ export type LeadCreateWithoutPropertyInput = {
   message: string
   channel?: $Enums.LeadChannel
   createdAt?: Date | string
+  protocol?: string | null
+  requestId?: string | null
+  source?: string
+  intent?: string
+  period?: string
+  stage?: string
+  test?: boolean
+  version?: number
+  nextAt?: Date | string | null
+  firstReplyAt?: Date | string | null
+  owner?: Prisma.LeadAccessCreateNestedOneWithoutCasesInput
+  history?: Prisma.LeadEventCreateNestedManyWithoutLeadInput
+  alert?: Prisma.LeadAlertCreateNestedOneWithoutLeadInput
 }
 
 export type LeadUncheckedCreateWithoutPropertyInput = {
@@ -447,6 +841,19 @@ export type LeadUncheckedCreateWithoutPropertyInput = {
   message: string
   channel?: $Enums.LeadChannel
   createdAt?: Date | string
+  protocol?: string | null
+  requestId?: string | null
+  source?: string
+  intent?: string
+  period?: string
+  stage?: string
+  test?: boolean
+  version?: number
+  nextAt?: Date | string | null
+  firstReplyAt?: Date | string | null
+  ownerId?: string | null
+  history?: Prisma.LeadEventUncheckedCreateNestedManyWithoutLeadInput
+  alert?: Prisma.LeadAlertUncheckedCreateNestedOneWithoutLeadInput
 }
 
 export type LeadCreateOrConnectWithoutPropertyInput = {
@@ -487,6 +894,305 @@ export type LeadScalarWhereInput = {
   channel?: Prisma.EnumLeadChannelFilter<"Lead"> | $Enums.LeadChannel
   propertyId?: Prisma.StringNullableFilter<"Lead"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
+  protocol?: Prisma.StringNullableFilter<"Lead"> | string | null
+  requestId?: Prisma.StringNullableFilter<"Lead"> | string | null
+  source?: Prisma.StringFilter<"Lead"> | string
+  intent?: Prisma.StringFilter<"Lead"> | string
+  period?: Prisma.StringFilter<"Lead"> | string
+  stage?: Prisma.StringFilter<"Lead"> | string
+  test?: Prisma.BoolFilter<"Lead"> | boolean
+  version?: Prisma.IntFilter<"Lead"> | number
+  nextAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
+  firstReplyAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
+  ownerId?: Prisma.StringNullableFilter<"Lead"> | string | null
+}
+
+export type LeadCreateWithoutOwnerInput = {
+  id?: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  message: string
+  channel?: $Enums.LeadChannel
+  createdAt?: Date | string
+  protocol?: string | null
+  requestId?: string | null
+  source?: string
+  intent?: string
+  period?: string
+  stage?: string
+  test?: boolean
+  version?: number
+  nextAt?: Date | string | null
+  firstReplyAt?: Date | string | null
+  property?: Prisma.PropertyCreateNestedOneWithoutLeadsInput
+  history?: Prisma.LeadEventCreateNestedManyWithoutLeadInput
+  alert?: Prisma.LeadAlertCreateNestedOneWithoutLeadInput
+}
+
+export type LeadUncheckedCreateWithoutOwnerInput = {
+  id?: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  message: string
+  channel?: $Enums.LeadChannel
+  propertyId?: string | null
+  createdAt?: Date | string
+  protocol?: string | null
+  requestId?: string | null
+  source?: string
+  intent?: string
+  period?: string
+  stage?: string
+  test?: boolean
+  version?: number
+  nextAt?: Date | string | null
+  firstReplyAt?: Date | string | null
+  history?: Prisma.LeadEventUncheckedCreateNestedManyWithoutLeadInput
+  alert?: Prisma.LeadAlertUncheckedCreateNestedOneWithoutLeadInput
+}
+
+export type LeadCreateOrConnectWithoutOwnerInput = {
+  where: Prisma.LeadWhereUniqueInput
+  create: Prisma.XOR<Prisma.LeadCreateWithoutOwnerInput, Prisma.LeadUncheckedCreateWithoutOwnerInput>
+}
+
+export type LeadCreateManyOwnerInputEnvelope = {
+  data: Prisma.LeadCreateManyOwnerInput | Prisma.LeadCreateManyOwnerInput[]
+  skipDuplicates?: boolean
+}
+
+export type LeadUpsertWithWhereUniqueWithoutOwnerInput = {
+  where: Prisma.LeadWhereUniqueInput
+  update: Prisma.XOR<Prisma.LeadUpdateWithoutOwnerInput, Prisma.LeadUncheckedUpdateWithoutOwnerInput>
+  create: Prisma.XOR<Prisma.LeadCreateWithoutOwnerInput, Prisma.LeadUncheckedCreateWithoutOwnerInput>
+}
+
+export type LeadUpdateWithWhereUniqueWithoutOwnerInput = {
+  where: Prisma.LeadWhereUniqueInput
+  data: Prisma.XOR<Prisma.LeadUpdateWithoutOwnerInput, Prisma.LeadUncheckedUpdateWithoutOwnerInput>
+}
+
+export type LeadUpdateManyWithWhereWithoutOwnerInput = {
+  where: Prisma.LeadScalarWhereInput
+  data: Prisma.XOR<Prisma.LeadUpdateManyMutationInput, Prisma.LeadUncheckedUpdateManyWithoutOwnerInput>
+}
+
+export type LeadCreateWithoutHistoryInput = {
+  id?: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  message: string
+  channel?: $Enums.LeadChannel
+  createdAt?: Date | string
+  protocol?: string | null
+  requestId?: string | null
+  source?: string
+  intent?: string
+  period?: string
+  stage?: string
+  test?: boolean
+  version?: number
+  nextAt?: Date | string | null
+  firstReplyAt?: Date | string | null
+  property?: Prisma.PropertyCreateNestedOneWithoutLeadsInput
+  owner?: Prisma.LeadAccessCreateNestedOneWithoutCasesInput
+  alert?: Prisma.LeadAlertCreateNestedOneWithoutLeadInput
+}
+
+export type LeadUncheckedCreateWithoutHistoryInput = {
+  id?: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  message: string
+  channel?: $Enums.LeadChannel
+  propertyId?: string | null
+  createdAt?: Date | string
+  protocol?: string | null
+  requestId?: string | null
+  source?: string
+  intent?: string
+  period?: string
+  stage?: string
+  test?: boolean
+  version?: number
+  nextAt?: Date | string | null
+  firstReplyAt?: Date | string | null
+  ownerId?: string | null
+  alert?: Prisma.LeadAlertUncheckedCreateNestedOneWithoutLeadInput
+}
+
+export type LeadCreateOrConnectWithoutHistoryInput = {
+  where: Prisma.LeadWhereUniqueInput
+  create: Prisma.XOR<Prisma.LeadCreateWithoutHistoryInput, Prisma.LeadUncheckedCreateWithoutHistoryInput>
+}
+
+export type LeadUpsertWithoutHistoryInput = {
+  update: Prisma.XOR<Prisma.LeadUpdateWithoutHistoryInput, Prisma.LeadUncheckedUpdateWithoutHistoryInput>
+  create: Prisma.XOR<Prisma.LeadCreateWithoutHistoryInput, Prisma.LeadUncheckedCreateWithoutHistoryInput>
+  where?: Prisma.LeadWhereInput
+}
+
+export type LeadUpdateToOneWithWhereWithoutHistoryInput = {
+  where?: Prisma.LeadWhereInput
+  data: Prisma.XOR<Prisma.LeadUpdateWithoutHistoryInput, Prisma.LeadUncheckedUpdateWithoutHistoryInput>
+}
+
+export type LeadUpdateWithoutHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  intent?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.StringFieldUpdateOperationsInput | string
+  stage?: Prisma.StringFieldUpdateOperationsInput | string
+  test?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  firstReplyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  property?: Prisma.PropertyUpdateOneWithoutLeadsNestedInput
+  owner?: Prisma.LeadAccessUpdateOneWithoutCasesNestedInput
+  alert?: Prisma.LeadAlertUpdateOneWithoutLeadNestedInput
+}
+
+export type LeadUncheckedUpdateWithoutHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
+  propertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  intent?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.StringFieldUpdateOperationsInput | string
+  stage?: Prisma.StringFieldUpdateOperationsInput | string
+  test?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  firstReplyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alert?: Prisma.LeadAlertUncheckedUpdateOneWithoutLeadNestedInput
+}
+
+export type LeadCreateWithoutAlertInput = {
+  id?: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  message: string
+  channel?: $Enums.LeadChannel
+  createdAt?: Date | string
+  protocol?: string | null
+  requestId?: string | null
+  source?: string
+  intent?: string
+  period?: string
+  stage?: string
+  test?: boolean
+  version?: number
+  nextAt?: Date | string | null
+  firstReplyAt?: Date | string | null
+  property?: Prisma.PropertyCreateNestedOneWithoutLeadsInput
+  owner?: Prisma.LeadAccessCreateNestedOneWithoutCasesInput
+  history?: Prisma.LeadEventCreateNestedManyWithoutLeadInput
+}
+
+export type LeadUncheckedCreateWithoutAlertInput = {
+  id?: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  message: string
+  channel?: $Enums.LeadChannel
+  propertyId?: string | null
+  createdAt?: Date | string
+  protocol?: string | null
+  requestId?: string | null
+  source?: string
+  intent?: string
+  period?: string
+  stage?: string
+  test?: boolean
+  version?: number
+  nextAt?: Date | string | null
+  firstReplyAt?: Date | string | null
+  ownerId?: string | null
+  history?: Prisma.LeadEventUncheckedCreateNestedManyWithoutLeadInput
+}
+
+export type LeadCreateOrConnectWithoutAlertInput = {
+  where: Prisma.LeadWhereUniqueInput
+  create: Prisma.XOR<Prisma.LeadCreateWithoutAlertInput, Prisma.LeadUncheckedCreateWithoutAlertInput>
+}
+
+export type LeadUpsertWithoutAlertInput = {
+  update: Prisma.XOR<Prisma.LeadUpdateWithoutAlertInput, Prisma.LeadUncheckedUpdateWithoutAlertInput>
+  create: Prisma.XOR<Prisma.LeadCreateWithoutAlertInput, Prisma.LeadUncheckedCreateWithoutAlertInput>
+  where?: Prisma.LeadWhereInput
+}
+
+export type LeadUpdateToOneWithWhereWithoutAlertInput = {
+  where?: Prisma.LeadWhereInput
+  data: Prisma.XOR<Prisma.LeadUpdateWithoutAlertInput, Prisma.LeadUncheckedUpdateWithoutAlertInput>
+}
+
+export type LeadUpdateWithoutAlertInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  intent?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.StringFieldUpdateOperationsInput | string
+  stage?: Prisma.StringFieldUpdateOperationsInput | string
+  test?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  firstReplyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  property?: Prisma.PropertyUpdateOneWithoutLeadsNestedInput
+  owner?: Prisma.LeadAccessUpdateOneWithoutCasesNestedInput
+  history?: Prisma.LeadEventUpdateManyWithoutLeadNestedInput
+}
+
+export type LeadUncheckedUpdateWithoutAlertInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
+  propertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  intent?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.StringFieldUpdateOperationsInput | string
+  stage?: Prisma.StringFieldUpdateOperationsInput | string
+  test?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  firstReplyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  history?: Prisma.LeadEventUncheckedUpdateManyWithoutLeadNestedInput
 }
 
 export type LeadCreateManyPropertyInput = {
@@ -497,6 +1203,17 @@ export type LeadCreateManyPropertyInput = {
   message: string
   channel?: $Enums.LeadChannel
   createdAt?: Date | string
+  protocol?: string | null
+  requestId?: string | null
+  source?: string
+  intent?: string
+  period?: string
+  stage?: string
+  test?: boolean
+  version?: number
+  nextAt?: Date | string | null
+  firstReplyAt?: Date | string | null
+  ownerId?: string | null
 }
 
 export type LeadUpdateWithoutPropertyInput = {
@@ -507,6 +1224,19 @@ export type LeadUpdateWithoutPropertyInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  intent?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.StringFieldUpdateOperationsInput | string
+  stage?: Prisma.StringFieldUpdateOperationsInput | string
+  test?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  firstReplyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  owner?: Prisma.LeadAccessUpdateOneWithoutCasesNestedInput
+  history?: Prisma.LeadEventUpdateManyWithoutLeadNestedInput
+  alert?: Prisma.LeadAlertUpdateOneWithoutLeadNestedInput
 }
 
 export type LeadUncheckedUpdateWithoutPropertyInput = {
@@ -517,6 +1247,19 @@ export type LeadUncheckedUpdateWithoutPropertyInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  intent?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.StringFieldUpdateOperationsInput | string
+  stage?: Prisma.StringFieldUpdateOperationsInput | string
+  test?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  firstReplyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  history?: Prisma.LeadEventUncheckedUpdateManyWithoutLeadNestedInput
+  alert?: Prisma.LeadAlertUncheckedUpdateOneWithoutLeadNestedInput
 }
 
 export type LeadUncheckedUpdateManyWithoutPropertyInput = {
@@ -527,8 +1270,136 @@ export type LeadUncheckedUpdateManyWithoutPropertyInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  intent?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.StringFieldUpdateOperationsInput | string
+  stage?: Prisma.StringFieldUpdateOperationsInput | string
+  test?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  firstReplyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
+export type LeadCreateManyOwnerInput = {
+  id?: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  message: string
+  channel?: $Enums.LeadChannel
+  propertyId?: string | null
+  createdAt?: Date | string
+  protocol?: string | null
+  requestId?: string | null
+  source?: string
+  intent?: string
+  period?: string
+  stage?: string
+  test?: boolean
+  version?: number
+  nextAt?: Date | string | null
+  firstReplyAt?: Date | string | null
+}
+
+export type LeadUpdateWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  intent?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.StringFieldUpdateOperationsInput | string
+  stage?: Prisma.StringFieldUpdateOperationsInput | string
+  test?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  firstReplyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  property?: Prisma.PropertyUpdateOneWithoutLeadsNestedInput
+  history?: Prisma.LeadEventUpdateManyWithoutLeadNestedInput
+  alert?: Prisma.LeadAlertUpdateOneWithoutLeadNestedInput
+}
+
+export type LeadUncheckedUpdateWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
+  propertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  intent?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.StringFieldUpdateOperationsInput | string
+  stage?: Prisma.StringFieldUpdateOperationsInput | string
+  test?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  firstReplyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  history?: Prisma.LeadEventUncheckedUpdateManyWithoutLeadNestedInput
+  alert?: Prisma.LeadAlertUncheckedUpdateOneWithoutLeadNestedInput
+}
+
+export type LeadUncheckedUpdateManyWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
+  propertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  intent?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.StringFieldUpdateOperationsInput | string
+  stage?: Prisma.StringFieldUpdateOperationsInput | string
+  test?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  firstReplyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+
+/**
+ * Count Type LeadCountOutputType
+ */
+
+export type LeadCountOutputType = {
+  history: number
+}
+
+export type LeadCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  history?: boolean | LeadCountOutputTypeCountHistoryArgs
+}
+
+/**
+ * LeadCountOutputType without action
+ */
+export type LeadCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LeadCountOutputType
+   */
+  select?: Prisma.LeadCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * LeadCountOutputType without action
+ */
+export type LeadCountOutputTypeCountHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeadEventWhereInput
+}
 
 
 export type LeadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -540,7 +1411,22 @@ export type LeadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   channel?: boolean
   propertyId?: boolean
   createdAt?: boolean
+  protocol?: boolean
+  requestId?: boolean
+  source?: boolean
+  intent?: boolean
+  period?: boolean
+  stage?: boolean
+  test?: boolean
+  version?: boolean
+  nextAt?: boolean
+  firstReplyAt?: boolean
+  ownerId?: boolean
   property?: boolean | Prisma.Lead$propertyArgs<ExtArgs>
+  owner?: boolean | Prisma.Lead$ownerArgs<ExtArgs>
+  history?: boolean | Prisma.Lead$historyArgs<ExtArgs>
+  alert?: boolean | Prisma.Lead$alertArgs<ExtArgs>
+  _count?: boolean | Prisma.LeadCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lead"]>
 
 export type LeadSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -552,7 +1438,19 @@ export type LeadSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   channel?: boolean
   propertyId?: boolean
   createdAt?: boolean
+  protocol?: boolean
+  requestId?: boolean
+  source?: boolean
+  intent?: boolean
+  period?: boolean
+  stage?: boolean
+  test?: boolean
+  version?: boolean
+  nextAt?: boolean
+  firstReplyAt?: boolean
+  ownerId?: boolean
   property?: boolean | Prisma.Lead$propertyArgs<ExtArgs>
+  owner?: boolean | Prisma.Lead$ownerArgs<ExtArgs>
 }, ExtArgs["result"]["lead"]>
 
 export type LeadSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -564,7 +1462,19 @@ export type LeadSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   channel?: boolean
   propertyId?: boolean
   createdAt?: boolean
+  protocol?: boolean
+  requestId?: boolean
+  source?: boolean
+  intent?: boolean
+  period?: boolean
+  stage?: boolean
+  test?: boolean
+  version?: boolean
+  nextAt?: boolean
+  firstReplyAt?: boolean
+  ownerId?: boolean
   property?: boolean | Prisma.Lead$propertyArgs<ExtArgs>
+  owner?: boolean | Prisma.Lead$ownerArgs<ExtArgs>
 }, ExtArgs["result"]["lead"]>
 
 export type LeadSelectScalar = {
@@ -576,23 +1486,43 @@ export type LeadSelectScalar = {
   channel?: boolean
   propertyId?: boolean
   createdAt?: boolean
+  protocol?: boolean
+  requestId?: boolean
+  source?: boolean
+  intent?: boolean
+  period?: boolean
+  stage?: boolean
+  test?: boolean
+  version?: boolean
+  nextAt?: boolean
+  firstReplyAt?: boolean
+  ownerId?: boolean
 }
 
-export type LeadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "phone" | "email" | "message" | "channel" | "propertyId" | "createdAt", ExtArgs["result"]["lead"]>
+export type LeadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "phone" | "email" | "message" | "channel" | "propertyId" | "createdAt" | "protocol" | "requestId" | "source" | "intent" | "period" | "stage" | "test" | "version" | "nextAt" | "firstReplyAt" | "ownerId", ExtArgs["result"]["lead"]>
 export type LeadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   property?: boolean | Prisma.Lead$propertyArgs<ExtArgs>
+  owner?: boolean | Prisma.Lead$ownerArgs<ExtArgs>
+  history?: boolean | Prisma.Lead$historyArgs<ExtArgs>
+  alert?: boolean | Prisma.Lead$alertArgs<ExtArgs>
+  _count?: boolean | Prisma.LeadCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LeadIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   property?: boolean | Prisma.Lead$propertyArgs<ExtArgs>
+  owner?: boolean | Prisma.Lead$ownerArgs<ExtArgs>
 }
 export type LeadIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   property?: boolean | Prisma.Lead$propertyArgs<ExtArgs>
+  owner?: boolean | Prisma.Lead$ownerArgs<ExtArgs>
 }
 
 export type $LeadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Lead"
   objects: {
     property: Prisma.$PropertyPayload<ExtArgs> | null
+    owner: Prisma.$LeadAccessPayload<ExtArgs> | null
+    history: Prisma.$LeadEventPayload<ExtArgs>[]
+    alert: Prisma.$LeadAlertPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -606,6 +1536,17 @@ export type $LeadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      */
     propertyId: string | null
     createdAt: Date
+    protocol: string | null
+    requestId: string | null
+    source: string
+    intent: string
+    period: string
+    stage: string
+    test: boolean
+    version: number
+    nextAt: Date | null
+    firstReplyAt: Date | null
+    ownerId: string | null
   }, ExtArgs["result"]["lead"]>
   composites: {}
 }
@@ -1001,6 +1942,9 @@ readonly fields: LeadFieldRefs;
 export interface Prisma__LeadClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   property<T extends Prisma.Lead$propertyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lead$propertyArgs<ExtArgs>>): Prisma.Prisma__PropertyClient<runtime.Types.Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  owner<T extends Prisma.Lead$ownerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lead$ownerArgs<ExtArgs>>): Prisma.Prisma__LeadAccessClient<runtime.Types.Result.GetResult<Prisma.$LeadAccessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  history<T extends Prisma.Lead$historyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lead$historyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeadEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  alert<T extends Prisma.Lead$alertArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lead$alertArgs<ExtArgs>>): Prisma.Prisma__LeadAlertClient<runtime.Types.Result.GetResult<Prisma.$LeadAlertPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1038,6 +1982,17 @@ export interface LeadFieldRefs {
   readonly channel: Prisma.FieldRef<"Lead", 'LeadChannel'>
   readonly propertyId: Prisma.FieldRef<"Lead", 'String'>
   readonly createdAt: Prisma.FieldRef<"Lead", 'DateTime'>
+  readonly protocol: Prisma.FieldRef<"Lead", 'String'>
+  readonly requestId: Prisma.FieldRef<"Lead", 'String'>
+  readonly source: Prisma.FieldRef<"Lead", 'String'>
+  readonly intent: Prisma.FieldRef<"Lead", 'String'>
+  readonly period: Prisma.FieldRef<"Lead", 'String'>
+  readonly stage: Prisma.FieldRef<"Lead", 'String'>
+  readonly test: Prisma.FieldRef<"Lead", 'Boolean'>
+  readonly version: Prisma.FieldRef<"Lead", 'Int'>
+  readonly nextAt: Prisma.FieldRef<"Lead", 'DateTime'>
+  readonly firstReplyAt: Prisma.FieldRef<"Lead", 'DateTime'>
+  readonly ownerId: Prisma.FieldRef<"Lead", 'String'>
 }
     
 
@@ -1455,6 +2410,68 @@ export type Lead$propertyArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    */
   include?: Prisma.PropertyInclude<ExtArgs> | null
   where?: Prisma.PropertyWhereInput
+}
+
+/**
+ * Lead.owner
+ */
+export type Lead$ownerArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LeadAccess
+   */
+  select?: Prisma.LeadAccessSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LeadAccess
+   */
+  omit?: Prisma.LeadAccessOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeadAccessInclude<ExtArgs> | null
+  where?: Prisma.LeadAccessWhereInput
+}
+
+/**
+ * Lead.history
+ */
+export type Lead$historyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LeadEvent
+   */
+  select?: Prisma.LeadEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LeadEvent
+   */
+  omit?: Prisma.LeadEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeadEventInclude<ExtArgs> | null
+  where?: Prisma.LeadEventWhereInput
+  orderBy?: Prisma.LeadEventOrderByWithRelationInput | Prisma.LeadEventOrderByWithRelationInput[]
+  cursor?: Prisma.LeadEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LeadEventScalarFieldEnum | Prisma.LeadEventScalarFieldEnum[]
+}
+
+/**
+ * Lead.alert
+ */
+export type Lead$alertArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LeadAlert
+   */
+  select?: Prisma.LeadAlertSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LeadAlert
+   */
+  omit?: Prisma.LeadAlertOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeadAlertInclude<ExtArgs> | null
+  where?: Prisma.LeadAlertWhereInput
 }
 
 /**

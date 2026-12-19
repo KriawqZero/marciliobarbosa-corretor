@@ -1,4 +1,8 @@
-import { NextResponse } from 'next/server';
+import { body, failure, json, limit } from '@/server/leads/http'
+import { receive, validate } from '@/server/leads/intake'
+import { emailAlerts, notifySafely } from '@/server/leads/notify'
+import { requireSession } from '@/server/leads/session'
+import { after, NextResponse } from 'next/server';
 import { env } from 'process';
 
 import { requirePrisma } from '@/lib/prisma';
@@ -33,7 +37,7 @@ export async function GET(req: Request) {
     const propertyId = url.searchParams.get('propertyId');
     const search = url.searchParams.get('search');
 
-    const where: Record<string, unknown> = {};
+    const where: Record<string, unknown> = { test: false };
     if (isValidEnumValue(LeadChannel, channel)) {
       where.channel = channel;
     }
@@ -53,7 +57,9 @@ export async function GET(req: Request) {
       prisma.lead.count({ where }),
       prisma.lead.findMany({
         where,
-        include: {
+        select: {
+          id: true, name: true, email: true, phone: true, message: true,
+          channel: true, propertyId: true, createdAt: true,
           property: {
             select: {
               id: true,
@@ -69,7 +75,7 @@ export async function GET(req: Request) {
     ]);
 
     const pages = Math.ceil(total / limit);
-    return NextResponse.json({
+    return json({
       total,
       page,
       limit,
@@ -79,12 +85,19 @@ export async function GET(req: Request) {
       leads,
     });
   } catch (error) {
-    return NextResponse.json(
-      {
-        error: 'Erro ao buscar leads.',
-        detail: error instanceof Error ? error.message : 'Erro desconhecido',
-      },
-      { status: 500 }
-    );
+    return failure(error)
   }
+}
+
+export async function POST(req: Request) {
+  try {
+    const test = new URL(req.url).searchParams.get('teste') === '1'
+    if (test) await requireSession(true)
+    limit(req, 'lead', 30)
+    const input = validate(await body(req, test))
+    limit(req, 'contato', 8, input.phone || input.email || undefined)
+    const result = await receive(input, test)
+    if (!test && result.created && emailAlerts()) after(notifySafely)
+    return json({ protocol: result.protocol }, result.created ? 201 : 200)
+  } catch (error) { return failure(error) }
 }

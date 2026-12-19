@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { Suspense } from 'react'
+import { ContactRequest } from '@/components/leads/lead-request'
 import { Container } from '@/components/layout/container'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { ContactSection } from '@/components/shared/contact-section'
@@ -41,78 +42,9 @@ export default function ContatoPage() {
 
           <ContactSection />
 
-          <div className="mt-12 rounded-xl border border-cinza-200 bg-white p-6 lg:p-8">
-            <h2 className="mb-6 text-xl font-bold text-cinza-900">
-              Envie uma mensagem
-            </h2>
-            <form className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="name"
-                    className="mb-1 block text-sm font-medium text-cinza-900"
-                  >
-                    Nome
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    placeholder="Seu nome"
-                    className="w-full rounded-lg border border-cinza-200 px-4 py-3 text-sm outline-none transition-colors placeholder:text-cinza-600/50 focus:border-azul-medio"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="phone"
-                    className="mb-1 block text-sm font-medium text-cinza-900"
-                  >
-                    Telefone
-                  </label>
-                  <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    placeholder="(67) 99999-9999"
-                    className="w-full rounded-lg border border-cinza-200 px-4 py-3 text-sm outline-none transition-colors placeholder:text-cinza-600/50 focus:border-azul-medio"
-                  />
-                </div>
-              </div>
-              <div>
-                <label
-                  htmlFor="message"
-                  className="mb-1 block text-sm font-medium text-cinza-900"
-                >
-                  Mensagem
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  rows={4}
-                  placeholder="Como posso te ajudar?"
-                  className="w-full rounded-lg border border-cinza-200 px-4 py-3 text-sm outline-none transition-colors placeholder:text-cinza-600/50 focus:border-azul-medio"
-                />
-              </div>
-              <p className="text-xs text-cinza-600">
-                O formulário será ativado em breve. Enquanto isso, entre em
-                contato pelo WhatsApp para atendimento imediato.
-              </p>
-              {/* Aviso de privacidade junto do formulário, e não só no rodapé:
-                  é aqui que os dados seriam entregues, e a LGPD pede que a
-                  finalidade esteja declarada antes da coleta. */}
-              <p className="text-xs text-cinza-600">
-                Ao enviar, seus dados são usados apenas para responder ao seu
-                contato. Veja a{' '}
-                <Link
-                  href="/privacidade"
-                  className="font-medium text-azul-escuro underline underline-offset-2"
-                >
-                  Política de Privacidade
-                </Link>
-                .
-              </p>
-            </form>
-          </div>
+          <Suspense fallback={null}>
+            <ContactRequest />
+          </Suspense>
         </div>
       </Container>
 

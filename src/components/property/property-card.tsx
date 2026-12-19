@@ -12,6 +12,7 @@ import { PurposeBadge, OpportunityBadge } from './property-badge'
 
 interface PropertyCardProps {
   property: Property
+  source?: string
   /// O primeiro card de uma grade costuma ser o elemento LCP. Sem isto ele entra
   /// como `lazy` e só é descoberto depois do layout.
   priority?: boolean
@@ -43,10 +44,10 @@ function AreaIcon() {
   )
 }
 
-export function PropertyCard({ property, priority = false }: PropertyCardProps) {
+export function PropertyCard({ property, source, priority = false }: PropertyCardProps) {
   return (
     <Link
-      href={`/imovel/${property.slug}`}
+      href={{ pathname: `/imovel/${property.slug}`, query: source ? { ref: source } : undefined }}
       className="group block overflow-hidden rounded-xl border border-cinza-200 bg-white shadow-[var(--shadow-sm)] transition-all duration-300 hover:shadow-[var(--shadow-lg)] hover:-translate-y-1"
     >
       <div className="relative aspect-4/3 overflow-hidden">

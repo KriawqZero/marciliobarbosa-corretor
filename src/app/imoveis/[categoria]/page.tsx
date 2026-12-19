@@ -3,7 +3,9 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Container } from '@/components/layout/container'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
+import { SearchRequest } from '@/components/leads/search-request'
 import { PropertyGrid } from '@/components/property/property-grid'
+import { getLeadSource } from '@/lib/lead-source'
 import { FilterBar } from '@/components/search/filter-bar'
 import { SortSelect } from '@/components/search/sort-select'
 import { PropertyGridSkeleton } from '@/components/shared/loading-skeleton'
@@ -182,9 +184,11 @@ async function CategoryPropertyList({
 
       <PropertyGrid
         properties={paged.items}
+        source={getLeadSource(searchParams.ref, searchParams.utm_source)}
         emptyTitle={emptyTitle}
         emptyDescription={emptyDescription}
       />
+      {paged.total === 0 && <SearchRequest filter={filter} />}
       <Pagination
         basePath={basePath}
         searchParams={searchParams}
