@@ -105,7 +105,7 @@ export async function receive(input: ReturnType<typeof validate>, test: boolean)
       if (!owner || (!test && !owner.enabled)) throw closed()
       if (input.propertyId) {
         const available = await tx.$queryRaw<{id:string}[]>`
-          SELECT id FROM "Property" WHERE id = ${input.propertyId} AND status = 'disponivel' FOR SHARE`
+          SELECT id FROM "Property" WHERE id = ${input.propertyId} AND status = 'disponivel' AND "siteVisible" FOR SHARE`
         if (!available.length) throw new RequestError('Esse imóvel não está disponível. Atualize a página para ver outras opções.', 409)
       }
       const protocol = (test ? 'TESTE-' : 'MB-') + randomBytes(6).toString('hex').toUpperCase()

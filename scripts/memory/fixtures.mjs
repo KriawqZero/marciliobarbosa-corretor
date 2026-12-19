@@ -48,10 +48,10 @@ try {
     await db.query(`INSERT INTO "Property" (id, slug, title, purpose, type, city,
       "citySlug", neighborhood, price, "shortDescription", "longDescription",
       "totalArea", "coverImageUrl", featured, "specialOpportunity", tags,
-      status, "whatsappMessage", "createdAt", "updatedAt")
+      "siteVisible", status, "whatsappMessage", "createdAt", "updatedAt")
       VALUES ($1, $2, $3, 'venda', 'casa', 'corumba', 'corumba', 'Centro',
         $4, 'Anúncio sintético para benchmark local', 'Dados sintéticos sem clientes reais',
-        200, $5, $6, false, ARRAY['sintetico'], 'disponivel', 'Teste local',
+        200, $5, $6, false, ARRAY['sintetico'], true, 'disponivel', 'Teste local',
         '2026-01-01'::timestamp + $7 * interval '1 hour', '2026-01-01')`,
     [id, id, `Casa sintética ${i}`, 200000 + i * 1000,
       `/memory-fixtures/${i % 8}.jpg`, i < 6, i])

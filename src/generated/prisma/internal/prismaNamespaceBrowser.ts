@@ -58,7 +58,10 @@ export const ModelName = {
   LeadAccess: 'LeadAccess',
   LeadSession: 'LeadSession',
   LeadEvent: 'LeadEvent',
-  LeadAlert: 'LeadAlert'
+  LeadAlert: 'LeadAlert',
+  Promotion: 'Promotion',
+  PromotionTarget: 'PromotionTarget',
+  PromotionEvent: 'PromotionEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -90,6 +93,7 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 
 
 export const PropertyScalarFieldEnum = {
+  siteVisible: 'siteVisible',
   id: 'id',
   slug: 'slug',
   title: 'title',
@@ -205,12 +209,64 @@ export const LeadAlertScalarFieldEnum = {
 export type LeadAlertScalarFieldEnum = (typeof LeadAlertScalarFieldEnum)[keyof typeof LeadAlertScalarFieldEnum]
 
 
+export const PromotionScalarFieldEnum = {
+  propertyId: 'propertyId',
+  code: 'code',
+  initialNote: 'initialNote',
+  initialSlug: 'initialSlug',
+  initialVersion: 'initialVersion',
+  paused: 'paused',
+  revision: 'revision',
+  approvedVersion: 'approvedVersion',
+  approvedBy: 'approvedBy',
+  approvedAt: 'approvedAt',
+  expiresAt: 'expiresAt',
+  channels: 'channels',
+  cep: 'cep',
+  financing: 'financing',
+  usefulArea: 'usefulArea'
+} as const
+
+export type PromotionScalarFieldEnum = (typeof PromotionScalarFieldEnum)[keyof typeof PromotionScalarFieldEnum]
+
+
+export const PromotionTargetScalarFieldEnum = {
+  propertyId: 'propertyId',
+  channel: 'channel',
+  simulatedVersion: 'simulatedVersion',
+  externalUrl: 'externalUrl',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PromotionTargetScalarFieldEnum = (typeof PromotionTargetScalarFieldEnum)[keyof typeof PromotionTargetScalarFieldEnum]
+
+
+export const PromotionEventScalarFieldEnum = {
+  id: 'id',
+  propertyId: 'propertyId',
+  actorId: 'actorId',
+  label: 'label',
+  snapshot: 'snapshot',
+  createdAt: 'createdAt'
+} as const
+
+export type PromotionEventScalarFieldEnum = (typeof PromotionEventScalarFieldEnum)[keyof typeof PromotionEventScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -227,4 +283,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

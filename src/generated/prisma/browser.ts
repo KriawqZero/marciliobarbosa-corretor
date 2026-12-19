@@ -57,3 +57,18 @@ export type LeadEvent = Prisma.LeadEventModel
  * 
  */
 export type LeadAlert = Prisma.LeadAlertModel
+/**
+ * Model Promotion
+ * 
+ */
+export type Promotion = Prisma.PromotionModel
+/**
+ * Model PromotionTarget
+ * 
+ */
+export type PromotionTarget = Prisma.PromotionTargetModel
+/**
+ * Model PromotionEvent
+ * 
+ */
+export type PromotionEvent = Prisma.PromotionEventModel

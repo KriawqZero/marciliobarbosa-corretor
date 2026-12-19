@@ -277,9 +277,12 @@ export async function GET(req: Request) {
     const id = url.searchParams.get("id");
     const slug = url.searchParams.get("slug");
 
+    const visibility = isAuthorized(req) ? {} : { siteVisible: true };
+    const headers = { "Cache-Control": "private, no-store", Vary: "Authorization" };
     if (id || slug) {
       const property = await prisma.property.findFirst({
         where: {
+          ...visibility,
           ...(id ? { id } : {}),
           ...(slug ? { slug } : {}),
         },
@@ -297,7 +300,7 @@ export async function GET(req: Request) {
         );
       }
 
-      return NextResponse.json({ property: serializeProperty(property) });
+      return NextResponse.json({ property: serializeProperty(property) }, { headers });
     }
 
     const purpose = url.searchParams.get("purpose");
@@ -322,7 +325,7 @@ export async function GET(req: Request) {
         ? Math.min(Math.floor(rawLimit), 100)
         : 20;
 
-    const where: Record<string, unknown> = {};
+    const where: Record<string, unknown> = { ...visibility };
 
     if (isValidEnumValue(PropertyPurpose, purpose)) where.purpose = purpose;
     if (isValidEnumValue(PropertyType, type)) where.type = type;
@@ -381,7 +384,7 @@ export async function GET(req: Request) {
       hasPrev,
       hasNext,
       properties: properties.map(serializeProperty),
-    });
+    }, { headers });
   } catch (error) {
     console.error(error);
     return NextResponse.json(
@@ -486,6 +489,7 @@ export async function POST(req: Request) {
 
     const property = await prisma.property.create({
       data: {
+        siteVisible: false,
         slug,
         title,
         purpose,
@@ -577,7 +581,6 @@ export async function POST(req: Request) {
             });
 
             if (finalProperty) {
-              await revalidatePropertyRoutes([finalProperty.slug]);
               return NextResponse.json(
                 { property: serializeProperty(finalProperty) },
                 { status: 201 }
@@ -586,7 +589,6 @@ export async function POST(req: Request) {
           }
         }
 
-        await revalidatePropertyRoutes([updatedProperty.slug]);
         return NextResponse.json(
           { property: serializeProperty(updatedProperty) },
           { status: 201 }
@@ -594,7 +596,6 @@ export async function POST(req: Request) {
       }
     }
 
-    await revalidatePropertyRoutes([property.slug]);
     return NextResponse.json(
       { property: serializeProperty(property) },
       { status: 201 }
@@ -632,7 +633,7 @@ export async function PUT(req: Request) {
         ...(isNonEmptyString(data.id) ? { id: data.id } : {}),
         ...(isNonEmptyString(data.slug) ? { slug: data.slug } : {}),
       },
-      select: { id: true, slug: true },
+      select: { id: true, slug: true, siteVisible: true },
     });
 
     if (!existing) {
@@ -733,7 +734,7 @@ export async function PUT(req: Request) {
     const affectedSlugs = Array.from(
       new Set([existing.slug, property?.slug].filter(Boolean) as string[])
     );
-    await revalidatePropertyRoutes(affectedSlugs);
+    if (existing.siteVisible) await revalidatePropertyRoutes(affectedSlugs);
 
     return NextResponse.json({
       property: property ? serializeProperty(property) : null,
@@ -782,7 +783,7 @@ export async function DELETE(req: Request) {
         ...(isNonEmptyString(id) ? { id } : {}),
         ...(isNonEmptyString(slug) ? { slug } : {}),
       },
-      select: { id: true, slug: true },
+      select: { id: true, slug: true, siteVisible: true },
     });
 
     if (!existing) {
@@ -797,7 +798,7 @@ export async function DELETE(req: Request) {
     // A URL removida também é notificada: é assim que o buscador descobre que
     // deve tirar o anúncio do índice em vez de continuar mandando visita para
     // uma página que agora é 404.
-    await revalidatePropertyRoutes([existing.slug]);
+    if (existing.siteVisible) await revalidatePropertyRoutes([existing.slug]);
 
     return NextResponse.json({ message: "Imóvel removido com sucesso." });
   } catch (error) {

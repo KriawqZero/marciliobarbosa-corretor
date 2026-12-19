@@ -404,7 +404,10 @@ export const ModelName = {
   LeadAccess: 'LeadAccess',
   LeadSession: 'LeadSession',
   LeadEvent: 'LeadEvent',
-  LeadAlert: 'LeadAlert'
+  LeadAlert: 'LeadAlert',
+  Promotion: 'Promotion',
+  PromotionTarget: 'PromotionTarget',
+  PromotionEvent: 'PromotionEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -420,7 +423,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "property" | "propertyImage" | "lead" | "leadAccess" | "leadSession" | "leadEvent" | "leadAlert"
+    modelProps: "user" | "property" | "propertyImage" | "lead" | "leadAccess" | "leadSession" | "leadEvent" | "leadAlert" | "promotion" | "promotionTarget" | "promotionEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1016,6 +1019,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Promotion: {
+      payload: Prisma.$PromotionPayload<ExtArgs>
+      fields: Prisma.PromotionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PromotionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PromotionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionPayload>
+        }
+        findFirst: {
+          args: Prisma.PromotionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PromotionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionPayload>
+        }
+        findMany: {
+          args: Prisma.PromotionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionPayload>[]
+        }
+        create: {
+          args: Prisma.PromotionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionPayload>
+        }
+        createMany: {
+          args: Prisma.PromotionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PromotionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionPayload>[]
+        }
+        delete: {
+          args: Prisma.PromotionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionPayload>
+        }
+        update: {
+          args: Prisma.PromotionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionPayload>
+        }
+        deleteMany: {
+          args: Prisma.PromotionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PromotionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PromotionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionPayload>[]
+        }
+        upsert: {
+          args: Prisma.PromotionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionPayload>
+        }
+        aggregate: {
+          args: Prisma.PromotionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePromotion>
+        }
+        groupBy: {
+          args: Prisma.PromotionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PromotionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PromotionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PromotionCountAggregateOutputType> | number
+        }
+      }
+    }
+    PromotionTarget: {
+      payload: Prisma.$PromotionTargetPayload<ExtArgs>
+      fields: Prisma.PromotionTargetFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PromotionTargetFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionTargetPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PromotionTargetFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionTargetPayload>
+        }
+        findFirst: {
+          args: Prisma.PromotionTargetFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionTargetPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PromotionTargetFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionTargetPayload>
+        }
+        findMany: {
+          args: Prisma.PromotionTargetFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionTargetPayload>[]
+        }
+        create: {
+          args: Prisma.PromotionTargetCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionTargetPayload>
+        }
+        createMany: {
+          args: Prisma.PromotionTargetCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PromotionTargetCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionTargetPayload>[]
+        }
+        delete: {
+          args: Prisma.PromotionTargetDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionTargetPayload>
+        }
+        update: {
+          args: Prisma.PromotionTargetUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionTargetPayload>
+        }
+        deleteMany: {
+          args: Prisma.PromotionTargetDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PromotionTargetUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PromotionTargetUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionTargetPayload>[]
+        }
+        upsert: {
+          args: Prisma.PromotionTargetUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionTargetPayload>
+        }
+        aggregate: {
+          args: Prisma.PromotionTargetAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePromotionTarget>
+        }
+        groupBy: {
+          args: Prisma.PromotionTargetGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PromotionTargetGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PromotionTargetCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PromotionTargetCountAggregateOutputType> | number
+        }
+      }
+    }
+    PromotionEvent: {
+      payload: Prisma.$PromotionEventPayload<ExtArgs>
+      fields: Prisma.PromotionEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PromotionEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PromotionEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionEventPayload>
+        }
+        findFirst: {
+          args: Prisma.PromotionEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PromotionEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionEventPayload>
+        }
+        findMany: {
+          args: Prisma.PromotionEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionEventPayload>[]
+        }
+        create: {
+          args: Prisma.PromotionEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionEventPayload>
+        }
+        createMany: {
+          args: Prisma.PromotionEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PromotionEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionEventPayload>[]
+        }
+        delete: {
+          args: Prisma.PromotionEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionEventPayload>
+        }
+        update: {
+          args: Prisma.PromotionEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.PromotionEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PromotionEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PromotionEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.PromotionEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionEventPayload>
+        }
+        aggregate: {
+          args: Prisma.PromotionEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePromotionEvent>
+        }
+        groupBy: {
+          args: Prisma.PromotionEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PromotionEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PromotionEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PromotionEventCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1068,6 +1293,7 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 
 
 export const PropertyScalarFieldEnum = {
+  siteVisible: 'siteVisible',
   id: 'id',
   slug: 'slug',
   title: 'title',
@@ -1183,12 +1409,64 @@ export const LeadAlertScalarFieldEnum = {
 export type LeadAlertScalarFieldEnum = (typeof LeadAlertScalarFieldEnum)[keyof typeof LeadAlertScalarFieldEnum]
 
 
+export const PromotionScalarFieldEnum = {
+  propertyId: 'propertyId',
+  code: 'code',
+  initialNote: 'initialNote',
+  initialSlug: 'initialSlug',
+  initialVersion: 'initialVersion',
+  paused: 'paused',
+  revision: 'revision',
+  approvedVersion: 'approvedVersion',
+  approvedBy: 'approvedBy',
+  approvedAt: 'approvedAt',
+  expiresAt: 'expiresAt',
+  channels: 'channels',
+  cep: 'cep',
+  financing: 'financing',
+  usefulArea: 'usefulArea'
+} as const
+
+export type PromotionScalarFieldEnum = (typeof PromotionScalarFieldEnum)[keyof typeof PromotionScalarFieldEnum]
+
+
+export const PromotionTargetScalarFieldEnum = {
+  propertyId: 'propertyId',
+  channel: 'channel',
+  simulatedVersion: 'simulatedVersion',
+  externalUrl: 'externalUrl',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PromotionTargetScalarFieldEnum = (typeof PromotionTargetScalarFieldEnum)[keyof typeof PromotionTargetScalarFieldEnum]
+
+
+export const PromotionEventScalarFieldEnum = {
+  id: 'id',
+  propertyId: 'propertyId',
+  actorId: 'actorId',
+  label: 'label',
+  snapshot: 'snapshot',
+  createdAt: 'createdAt'
+} as const
+
+export type PromotionEventScalarFieldEnum = (typeof PromotionEventScalarFieldEnum)[keyof typeof PromotionEventScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -1205,6 +1483,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -1252,6 +1539,13 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  * Reference to a field of type 'DateTime[]'
  */
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -1312,13 +1606,6 @@ export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 
 
 /**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
-    
-
-
-/**
  * Reference to a field of type 'PropertyStatus'
  */
 export type EnumPropertyStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PropertyStatus'>
@@ -1357,6 +1644,20 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
  * Reference to a field of type 'Float[]'
  */
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 /**
@@ -1518,6 +1819,9 @@ export type GlobalOmitConfig = {
   leadSession?: Prisma.LeadSessionOmit
   leadEvent?: Prisma.LeadEventOmit
   leadAlert?: Prisma.LeadAlertOmit
+  promotion?: Prisma.PromotionOmit
+  promotionTarget?: Prisma.PromotionTargetOmit
+  promotionEvent?: Prisma.PromotionEventOmit
 }
 
 /* Types for Logging */

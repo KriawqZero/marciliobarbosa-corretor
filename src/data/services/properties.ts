@@ -102,6 +102,7 @@ function serializeProperty(property: PrismaPropertyWithImages): Property {
 
 function buildPrismaWhere(filter?: PropertyFilter) {
   const where: Record<string, unknown> = {
+    siteVisible: true,
     status: PropertyStatus.disponivel,
   }
 
@@ -168,7 +169,7 @@ const getPropertiesCached = unstable_cache(
 
     return properties.map(serializeProperty)
   },
-  ['properties-list'],
+  ['visible-v1', 'properties-list'],
   CACHE_OPTIONS,
 )
 
@@ -182,7 +183,7 @@ export async function getProperties(
 const getPropertyBySlugCached = unstable_cache(
   async (slug: string) => {
     const property = await prisma!.property.findFirst({
-      where: { slug },
+      where: { slug, siteVisible: true },
       include: {
         images: { orderBy: { sortOrder: 'asc' } },
       },
@@ -191,7 +192,7 @@ const getPropertyBySlugCached = unstable_cache(
     if (!property) return null
     return serializeProperty(property)
   },
-  ['property-by-slug'],
+  ['visible-v1', 'property-by-slug'],
   CACHE_OPTIONS,
 )
 
@@ -205,7 +206,7 @@ export async function getPropertyBySlug(
 const getFeaturedPropertiesCached = unstable_cache(
   async () => {
     const properties = await prisma!.property.findMany({
-      where: { featured: true, status: PropertyStatus.disponivel },
+      where: { siteVisible: true, featured: true, status: PropertyStatus.disponivel },
       include: {
         images: { orderBy: { sortOrder: 'asc' } },
       },
@@ -215,7 +216,7 @@ const getFeaturedPropertiesCached = unstable_cache(
 
     return properties.map(serializeProperty)
   },
-  ['featured-properties'],
+  ['visible-v1', 'featured-properties'],
   CACHE_OPTIONS,
 )
 
@@ -227,7 +228,7 @@ export async function getFeaturedProperties(): Promise<Property[]> {
 const getRecentPropertiesCached = unstable_cache(
   async (limit: number) => {
     const properties = await prisma!.property.findMany({
-      where: { status: PropertyStatus.disponivel },
+      where: { siteVisible: true, status: PropertyStatus.disponivel },
       include: {
         images: { orderBy: { sortOrder: 'asc' } },
       },
@@ -237,7 +238,7 @@ const getRecentPropertiesCached = unstable_cache(
 
     return properties.map(serializeProperty)
   },
-  ['recent-properties'],
+  ['visible-v1', 'recent-properties'],
   CACHE_OPTIONS,
 )
 
@@ -256,7 +257,7 @@ export interface CatalogCounts {
 
 const getCatalogCountsCached = unstable_cache(
   async () => {
-    const where = { status: PropertyStatus.disponivel }
+    const where = { siteVisible: true, status: PropertyStatus.disponivel }
 
     const [total, byTypeRows, byCityRows] = await Promise.all([
       prisma!.property.count({ where }),
@@ -276,7 +277,7 @@ const getCatalogCountsCached = unstable_cache(
 
     return { total, byType, byCity }
   },
-  ['catalog-counts'],
+  ['visible-v1', 'catalog-counts'],
   CACHE_OPTIONS,
 )
 
@@ -289,7 +290,7 @@ export async function getCatalogCounts(): Promise<CatalogCounts> {
 const getSpecialOpportunitiesCached = unstable_cache(
   async () => {
     const properties = await prisma!.property.findMany({
-      where: { specialOpportunity: true, status: PropertyStatus.disponivel },
+      where: { siteVisible: true, specialOpportunity: true, status: PropertyStatus.disponivel },
       include: {
         images: { orderBy: { sortOrder: 'asc' } },
       },
@@ -299,7 +300,7 @@ const getSpecialOpportunitiesCached = unstable_cache(
 
     return properties.map(serializeProperty)
   },
-  ['special-opportunities'],
+  ['visible-v1', 'special-opportunities'],
   CACHE_OPTIONS,
 )
 
@@ -319,6 +320,7 @@ const getRelatedPropertiesCached = unstable_cache(
   ) => {
     const related = await prisma!.property.findMany({
       where: {
+        siteVisible: true,
         id: { not: id },
         status: PropertyStatus.disponivel,
         OR: [{ citySlug }, { type: type as PropertyType }],
@@ -332,7 +334,7 @@ const getRelatedPropertiesCached = unstable_cache(
 
     return related.map(serializeProperty)
   },
-  ['related-properties'],
+  ['visible-v1', 'related-properties'],
   CACHE_OPTIONS,
 )
 
@@ -358,7 +360,7 @@ const getPropertiesCountCached = unstable_cache(
     const where = buildPrismaWhere(filter)
     return prisma!.property.count({ where })
   },
-  ['properties-count'],
+  ['visible-v1', 'properties-count'],
   CACHE_OPTIONS,
 )
 
@@ -417,7 +419,7 @@ const getCategoryFacetsCached = unstable_cache(
       neighborhoods,
     }
   },
-  ['category-facets'],
+  ['visible-v1', 'category-facets'],
   CACHE_OPTIONS,
 )
 
@@ -436,14 +438,14 @@ export async function getCategoryFacets(
 const getUsedNeighborhoodsCached = unstable_cache(
   async (citySlug?: string): Promise<string[]> => {
     const rows = await prisma!.property.findMany({
-      where: citySlug ? { citySlug } : undefined,
+      where: { siteVisible: true, citySlug },
       select: { neighborhood: true },
       distinct: ['neighborhood'],
     })
 
     return dedupeNeighborhoods(rows.map((row) => row.neighborhood ?? ''))
   },
-  ['used-neighborhoods'],
+  ['visible-v1', 'used-neighborhoods'],
   CACHE_OPTIONS,
 )
 
@@ -482,7 +484,7 @@ const getPropertiesPagedCached = unstable_cache(
 
     return { total, items: properties.map(serializeProperty) }
   },
-  ['properties-paged'],
+  ['visible-v1', 'properties-paged'],
   CACHE_OPTIONS,
 )
 

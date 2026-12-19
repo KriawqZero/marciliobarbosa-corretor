@@ -83,7 +83,7 @@ export async function updateLead(ownerId: string, id: string, data: Record<strin
     if (stage === 'novo' && current.stage !== 'novo') throw new RequestError('Para reabrir, selecione Em atendimento.')
     if (stage === 'visita_confirmada' && current.stage !== stage) {
       const rows = current.propertyId && await tx.$queryRaw<{ id: string }[]>`
-        SELECT id FROM "Property" WHERE id = ${current.propertyId} AND status = 'disponivel' FOR SHARE`
+        SELECT id FROM "Property" WHERE id = ${current.propertyId} AND status = 'disponivel' AND "siteVisible" FOR SHARE`
       if (!rows || !rows.length) throw new RequestError('Não há imóvel disponível vinculado para confirmar esta visita.', 409)
     }
     const firstReply = !current.firstReplyAt && replied.includes(stage)

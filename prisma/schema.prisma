@@ -56,6 +56,7 @@ model User {
 }
 
 model Property {
+  siteVisible         Boolean           @default(false)
   id                  String            @id @default(cuid())
   slug                String            @unique
   title               String
@@ -207,4 +208,48 @@ model LeadAlert {
   dueAt    DateTime @default(now())
   sentAt   DateTime?
   @@index([sentAt,dueAt])
+}
+
+// Independente do imóvel para conservar pendências de retirada após a exclusão.
+model Promotion {
+  propertyId      String @id
+  code            String @unique
+  initialNote     String?
+  initialSlug     String?
+  initialVersion  String?
+  paused          Boolean @default(false)
+  revision        Int @default(0)
+  approvedVersion String?
+  approvedBy      String?
+  approvedAt      DateTime?
+  expiresAt       DateTime?
+  channels        String[] @default([])
+  cep             String @default("")
+  financing       String @default("desconhecido")
+  usefulArea      Float?
+  targets         PromotionTarget[]
+  events          PromotionEvent[]
+}
+
+model PromotionTarget {
+  propertyId       String
+  promotion        Promotion @relation(fields: [propertyId], references: [propertyId], onDelete: Restrict)
+  channel          String
+  simulatedVersion String?
+  externalUrl      String?
+  updatedAt        DateTime @updatedAt
+
+  @@id([propertyId, channel])
+}
+
+model PromotionEvent {
+  id          String @id @default(cuid())
+  propertyId  String
+  promotion   Promotion @relation(fields: [propertyId], references: [propertyId], onDelete: Restrict)
+  actorId     String?
+  label       String
+  snapshot    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([propertyId, createdAt])
 }

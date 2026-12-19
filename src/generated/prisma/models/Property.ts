@@ -45,6 +45,7 @@ export type PropertySumAggregateOutputType = {
 }
 
 export type PropertyMinAggregateOutputType = {
+  siteVisible: boolean | null
   id: string | null
   slug: string | null
   title: string | null
@@ -73,6 +74,7 @@ export type PropertyMinAggregateOutputType = {
 }
 
 export type PropertyMaxAggregateOutputType = {
+  siteVisible: boolean | null
   id: string | null
   slug: string | null
   title: string | null
@@ -101,6 +103,7 @@ export type PropertyMaxAggregateOutputType = {
 }
 
 export type PropertyCountAggregateOutputType = {
+  siteVisible: number
   id: number
   slug: number
   title: number
@@ -150,6 +153,7 @@ export type PropertySumAggregateInputType = {
 }
 
 export type PropertyMinAggregateInputType = {
+  siteVisible?: true
   id?: true
   slug?: true
   title?: true
@@ -178,6 +182,7 @@ export type PropertyMinAggregateInputType = {
 }
 
 export type PropertyMaxAggregateInputType = {
+  siteVisible?: true
   id?: true
   slug?: true
   title?: true
@@ -206,6 +211,7 @@ export type PropertyMaxAggregateInputType = {
 }
 
 export type PropertyCountAggregateInputType = {
+  siteVisible?: true
   id?: true
   slug?: true
   title?: true
@@ -322,6 +328,7 @@ export type PropertyGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 export type PropertyGroupByOutputType = {
+  siteVisible: boolean
   id: string
   slug: string
   title: string
@@ -374,6 +381,7 @@ export type PropertyWhereInput = {
   AND?: Prisma.PropertyWhereInput | Prisma.PropertyWhereInput[]
   OR?: Prisma.PropertyWhereInput[]
   NOT?: Prisma.PropertyWhereInput | Prisma.PropertyWhereInput[]
+  siteVisible?: Prisma.BoolFilter<"Property"> | boolean
   id?: Prisma.StringFilter<"Property"> | string
   slug?: Prisma.StringFilter<"Property"> | string
   title?: Prisma.StringFilter<"Property"> | string
@@ -405,6 +413,7 @@ export type PropertyWhereInput = {
 }
 
 export type PropertyOrderByWithRelationInput = {
+  siteVisible?: Prisma.SortOrder
   id?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -441,6 +450,7 @@ export type PropertyWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.PropertyWhereInput | Prisma.PropertyWhereInput[]
   OR?: Prisma.PropertyWhereInput[]
   NOT?: Prisma.PropertyWhereInput | Prisma.PropertyWhereInput[]
+  siteVisible?: Prisma.BoolFilter<"Property"> | boolean
   title?: Prisma.StringFilter<"Property"> | string
   purpose?: Prisma.EnumPropertyPurposeFilter<"Property"> | $Enums.PropertyPurpose
   type?: Prisma.EnumPropertyTypeFilter<"Property"> | $Enums.PropertyType
@@ -470,6 +480,7 @@ export type PropertyWhereUniqueInput = Prisma.AtLeast<{
 }, "id" | "slug">
 
 export type PropertyOrderByWithAggregationInput = {
+  siteVisible?: Prisma.SortOrder
   id?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -507,6 +518,7 @@ export type PropertyScalarWhereWithAggregatesInput = {
   AND?: Prisma.PropertyScalarWhereWithAggregatesInput | Prisma.PropertyScalarWhereWithAggregatesInput[]
   OR?: Prisma.PropertyScalarWhereWithAggregatesInput[]
   NOT?: Prisma.PropertyScalarWhereWithAggregatesInput | Prisma.PropertyScalarWhereWithAggregatesInput[]
+  siteVisible?: Prisma.BoolWithAggregatesFilter<"Property"> | boolean
   id?: Prisma.StringWithAggregatesFilter<"Property"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Property"> | string
   title?: Prisma.StringWithAggregatesFilter<"Property"> | string
@@ -536,6 +548,7 @@ export type PropertyScalarWhereWithAggregatesInput = {
 }
 
 export type PropertyCreateInput = {
+  siteVisible?: boolean
   id?: string
   slug: string
   title: string
@@ -567,6 +580,7 @@ export type PropertyCreateInput = {
 }
 
 export type PropertyUncheckedCreateInput = {
+  siteVisible?: boolean
   id?: string
   slug: string
   title: string
@@ -598,6 +612,7 @@ export type PropertyUncheckedCreateInput = {
 }
 
 export type PropertyUpdateInput = {
+  siteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -629,6 +644,7 @@ export type PropertyUpdateInput = {
 }
 
 export type PropertyUncheckedUpdateInput = {
+  siteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -660,6 +676,7 @@ export type PropertyUncheckedUpdateInput = {
 }
 
 export type PropertyCreateManyInput = {
+  siteVisible?: boolean
   id?: string
   slug: string
   title: string
@@ -689,6 +706,7 @@ export type PropertyCreateManyInput = {
 }
 
 export type PropertyUpdateManyMutationInput = {
+  siteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -718,6 +736,7 @@ export type PropertyUpdateManyMutationInput = {
 }
 
 export type PropertyUncheckedUpdateManyInput = {
+  siteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -755,6 +774,7 @@ export type StringNullableListFilter<$PrismaModel = never> = {
 }
 
 export type PropertyCountOrderByAggregateInput = {
+  siteVisible?: Prisma.SortOrder
   id?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -793,6 +813,7 @@ export type PropertyAvgOrderByAggregateInput = {
 }
 
 export type PropertyMaxOrderByAggregateInput = {
+  siteVisible?: Prisma.SortOrder
   id?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -821,6 +842,7 @@ export type PropertyMaxOrderByAggregateInput = {
 }
 
 export type PropertyMinOrderByAggregateInput = {
+  siteVisible?: Prisma.SortOrder
   id?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -871,6 +893,10 @@ export type PropertyCreatetagsInput = {
   set: string[]
 }
 
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
 export type EnumPropertyPurposeFieldUpdateOperationsInput = {
   set?: $Enums.PropertyPurpose
 }
@@ -901,10 +927,6 @@ export type NullableIntFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
-}
-
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
 }
 
 export type PropertyUpdatetagsInput = {
@@ -947,6 +969,7 @@ export type PropertyUpdateOneWithoutLeadsNestedInput = {
 }
 
 export type PropertyCreateWithoutImagesInput = {
+  siteVisible?: boolean
   id?: string
   slug: string
   title: string
@@ -977,6 +1000,7 @@ export type PropertyCreateWithoutImagesInput = {
 }
 
 export type PropertyUncheckedCreateWithoutImagesInput = {
+  siteVisible?: boolean
   id?: string
   slug: string
   title: string
@@ -1023,6 +1047,7 @@ export type PropertyUpdateToOneWithWhereWithoutImagesInput = {
 }
 
 export type PropertyUpdateWithoutImagesInput = {
+  siteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1053,6 +1078,7 @@ export type PropertyUpdateWithoutImagesInput = {
 }
 
 export type PropertyUncheckedUpdateWithoutImagesInput = {
+  siteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1083,6 +1109,7 @@ export type PropertyUncheckedUpdateWithoutImagesInput = {
 }
 
 export type PropertyCreateWithoutLeadsInput = {
+  siteVisible?: boolean
   id?: string
   slug: string
   title: string
@@ -1113,6 +1140,7 @@ export type PropertyCreateWithoutLeadsInput = {
 }
 
 export type PropertyUncheckedCreateWithoutLeadsInput = {
+  siteVisible?: boolean
   id?: string
   slug: string
   title: string
@@ -1159,6 +1187,7 @@ export type PropertyUpdateToOneWithWhereWithoutLeadsInput = {
 }
 
 export type PropertyUpdateWithoutLeadsInput = {
+  siteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1189,6 +1218,7 @@ export type PropertyUpdateWithoutLeadsInput = {
 }
 
 export type PropertyUncheckedUpdateWithoutLeadsInput = {
+  siteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1259,6 +1289,7 @@ export type PropertyCountOutputTypeCountLeadsArgs<ExtArgs extends runtime.Types.
 
 
 export type PropertySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  siteVisible?: boolean
   id?: boolean
   slug?: boolean
   title?: boolean
@@ -1291,6 +1322,7 @@ export type PropertySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 }, ExtArgs["result"]["property"]>
 
 export type PropertySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  siteVisible?: boolean
   id?: boolean
   slug?: boolean
   title?: boolean
@@ -1320,6 +1352,7 @@ export type PropertySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 }, ExtArgs["result"]["property"]>
 
 export type PropertySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  siteVisible?: boolean
   id?: boolean
   slug?: boolean
   title?: boolean
@@ -1349,6 +1382,7 @@ export type PropertySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 }, ExtArgs["result"]["property"]>
 
 export type PropertySelectScalar = {
+  siteVisible?: boolean
   id?: boolean
   slug?: boolean
   title?: boolean
@@ -1377,7 +1411,7 @@ export type PropertySelectScalar = {
   updatedAt?: boolean
 }
 
-export type PropertyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "purpose" | "type" | "city" | "citySlug" | "neighborhood" | "price" | "priceSuffix" | "priceNote" | "shortDescription" | "longDescription" | "bedrooms" | "bathrooms" | "parkingSpaces" | "totalArea" | "builtArea" | "coverImageUrl" | "featured" | "specialOpportunity" | "tags" | "status" | "whatsappMessage" | "createdAt" | "updatedAt", ExtArgs["result"]["property"]>
+export type PropertyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"siteVisible" | "id" | "slug" | "title" | "purpose" | "type" | "city" | "citySlug" | "neighborhood" | "price" | "priceSuffix" | "priceNote" | "shortDescription" | "longDescription" | "bedrooms" | "bathrooms" | "parkingSpaces" | "totalArea" | "builtArea" | "coverImageUrl" | "featured" | "specialOpportunity" | "tags" | "status" | "whatsappMessage" | "createdAt" | "updatedAt", ExtArgs["result"]["property"]>
 export type PropertyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   images?: boolean | Prisma.Property$imagesArgs<ExtArgs>
   leads?: boolean | Prisma.Property$leadsArgs<ExtArgs>
@@ -1393,6 +1427,7 @@ export type $PropertyPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     leads: Prisma.$LeadPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    siteVisible: boolean
     id: string
     slug: string
     title: string
@@ -1509,8 +1544,8 @@ export interface PropertyDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    * // Get first 10 Properties
    * const properties = await prisma.property.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const propertyWithIdOnly = await prisma.property.findMany({ select: { id: true } })
+   * // Only select the `siteVisible`
+   * const propertyWithSiteVisibleOnly = await prisma.property.findMany({ select: { siteVisible: true } })
    * 
    */
   findMany<T extends PropertyFindManyArgs>(args?: Prisma.SelectSubset<T, PropertyFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -1554,9 +1589,9 @@ export interface PropertyDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    *   ]
    * })
    * 
-   * // Create many Properties and only return the `id`
-   * const propertyWithIdOnly = await prisma.property.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many Properties and only return the `siteVisible`
+   * const propertyWithSiteVisibleOnly = await prisma.property.createManyAndReturn({
+   *   select: { siteVisible: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1645,9 +1680,9 @@ export interface PropertyDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    *   ]
    * })
    * 
-   * // Update zero or more Properties and only return the `id`
-   * const propertyWithIdOnly = await prisma.property.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more Properties and only return the `siteVisible`
+   * const propertyWithSiteVisibleOnly = await prisma.property.updateManyAndReturn({
+   *   select: { siteVisible: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1851,6 +1886,7 @@ export interface Prisma__PropertyClient<T, Null = never, ExtArgs extends runtime
  * Fields of the Property model
  */
 export interface PropertyFieldRefs {
+  readonly siteVisible: Prisma.FieldRef<"Property", 'Boolean'>
   readonly id: Prisma.FieldRef<"Property", 'String'>
   readonly slug: Prisma.FieldRef<"Property", 'String'>
   readonly title: Prisma.FieldRef<"Property", 'String'>
