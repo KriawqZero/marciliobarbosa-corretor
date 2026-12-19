@@ -228,7 +228,7 @@ export type PropertyImageGroupByOutputType = {
   _max: PropertyImageMaxAggregateOutputType | null
 }
 
-type GetPropertyImageGroupByPayload<T extends PropertyImageGroupByArgs> = Prisma.PrismaPromise<
+export type GetPropertyImageGroupByPayload<T extends PropertyImageGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<PropertyImageGroupByOutputType, T['by']> &
       {

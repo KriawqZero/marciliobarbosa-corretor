@@ -6,3 +6,9 @@ onlyBuiltDependencies:
   - bcrypt
   - esbuild
   - prisma
+
+# Prisma CLI 7.10 pins older transitive dependencies. Remove when upstream updates.
+overrides:
+  '@prisma/config@7.10.0>deepmerge-ts': '8.0.0'
+  '@prisma/config@7.10.0>effect': '3.22.1'
+  'prisma@7.10.0>mysql2': '3.23.1'

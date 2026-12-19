@@ -1,24 +1,19 @@
 import 'server-only'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
+import { PROPERTIES_CACHE_TAG } from './constants'
+import { pingIndexNow } from './indexnow'
 
-/**
- * Invalida as rotas públicas que exibem imóveis.
- *
- * Antes disso a home era `force-dynamic` para garantir que um cadastro novo
- * aparecesse — o que fazia toda visita ir ao banco. Pior: a página de detalhe
- * (`/imovel/[slug]`) não tinha invalidação nenhuma, então uma edição podia
- * simplesmente não aparecer. Chamar isto depois de cada mutação resolve os dois
- * casos e libera as páginas para serem cacheadas.
- */
-export function revalidatePropertyRoutes(slug?: string): void {
-  revalidatePath('/')
-  revalidatePath('/imoveis')
-  revalidatePath('/imoveis/[categoria]', 'page')
-  revalidatePath('/sitemap.xml')
-
-  if (slug) {
-    revalidatePath(`/imovel/${slug}`)
-  } else {
-    revalidatePath('/imovel/[slug]', 'page')
+// O primeiro acesso depois de uma edição já deve ler preço e disponibilidade atuais.
+export async function revalidatePropertyRoutes(slugs: string[] = []) {
+  revalidateTag(PROPERTIES_CACHE_TAG, { expire: 0 })
+  const paths = ['/', '/imoveis']
+  for (const slug of new Set(slugs)) {
+    if (slug) paths.push(`/imovel/${slug}`)
   }
+  for (const path of paths) revalidatePath(path)
+  revalidatePath('/imoveis/[categoria]', 'page')
+  if (!slugs.length) revalidatePath('/imovel/[slug]', 'page')
+  revalidatePath('/sitemap.xml')
+  revalidatePath('/feed.xml')
+  return pingIndexNow(paths)
 }

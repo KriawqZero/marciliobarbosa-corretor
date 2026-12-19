@@ -1,0 +1,9 @@
+backups/
+.env*
+.next/
+brand/
+node_modules/
+.git/
+benchmarks/
+*.tsbuildinfo
+public/memory-fixtures/

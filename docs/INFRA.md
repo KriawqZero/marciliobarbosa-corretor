@@ -1,20 +1,20 @@
 # Infraestrutura e runtime
 
-Estado presente. Última revisão: 03/09/2026.
+Estado presente. Última revisão: 19/12/2026.
 
 ## Onde roda
 
-Railway, projeto `marciliobarbosacorretor.com.br`, ambiente `production`.
+Railway, projeto `testeabc-123`, ambiente `production`. Confirmar sempre o domínio `marciliobarbosacorretor.com.br` e o repositório antes de uma operação.
 
 | Serviço | Papel |
 |---|---|
-| `marciliobarbosa-corretor` | o app Next.js |
+| `teste-abc123` | o app Next.js conectado ao branch `master` do GitHub |
 | `Postgres` | banco |
 | `Bucket` / `Console` | mídia (S3-compatível), servida por `media.marciliobarbosacorretor.com.br` |
 
 Build por **Railpack** (sem Dockerfile, sem `railway.json`): ele detecta o projeto
 Node, roda `pnpm install --frozen-lockfile` + `pnpm build` e sobe com `pnpm start`.
-O Node do build é o 22.x — `engines.node: ">=22"` no `package.json` documenta o piso.
+O projeto requer Node 22 ou superior. O gerenciador é pnpm 10.32.1.
 
 O container enxerga **24 GB de RAM e 24 vCPU**. Esse é o limite do plano, não uma
 reserva; o serviço atende menos de 20 acessos por dia.
@@ -46,9 +46,9 @@ acumula enquanto o deploy fica de pé.
   do serviço no Railway. Limitam as threads do libvips (que por padrão seguem o
   número de vCPUs visíveis, ou seja 24) e a fragmentação do alocador.
 
-**Ainda na mesa, não aplicado:** `next.config.ts` pede AVIF *e* WebP em 7 larguras
-com 3 níveis de qualidade. Sair do AVIF cortaria o encode mais caro pela metade,
-ao custo de ~30-40% mais bytes por foto. É trade-off de produto, não de infra.
+O deploy de 15/10 já gerava WebP como único formato de saída, com fallback
+para o formato de origem. Preservamos essa escolha e o redimensionamento.
+Ver [medições históricas e scripts recuperados](MEMORY-REVIEW.md).
 
 ## Acesso ao banco
 
@@ -63,20 +63,21 @@ seu `new PrismaClient` — cinco clients, cinco pools contra o mesmo Postgres.
 
 ## Cache e revalidação
 
-A home é **ISR de 5 minutos** (`export const revalidate = 300`). As páginas de
-listagem e detalhe são dinâmicas porque dependem de `searchParams`/`params`.
+A home é **ISR de 5 minutos** (`export const revalidate = 300`). As listagens são dinâmicas.
+A ficha usa ISR sob demanda com teto de 600 segundos.
 
 Toda mutação em `/api/imovel` (POST, PUT, DELETE) chama
 `revalidatePropertyRoutes()` de `src/lib/revalidate.ts`, que derruba home,
-`/imoveis`, categorias, sitemap e a página do imóvel afetado.
+`/imoveis`, categorias, sitemap, RSS e ficha afetada. A tag do catálogo expira imediatamente.
+A notificação do IndexNow ocorre após a última gravação das fotos.
 
 **Isso não é opcional.** A home era `force-dynamic` justamente para garantir que
 um cadastro novo aparecesse; o ISR só é seguro porque a invalidação existe. Se
 surgir um caminho de escrita novo (outra rota, um job), ele precisa chamar a
 mesma função — senão o corretor cadastra e não vê.
 
-Efeito colateral a saber: a home passou a ser gerada **no build**, então o build
-agora depende do Postgres estar acessível.
+Sem banco durante o build a home espera a requisição para renderizar.
+A conexão de produção precisa estar disponível em runtime.
 
 ## Camada de serviço
 
@@ -88,8 +89,24 @@ públicas — endpoints POST invocáveis do navegador, incluindo um
 
 ## Versões
 
-Next 16.3.4 · React 19.2.8 · Prisma 7.10 (gerador `prisma-client` +
-`@prisma/adapter-pg`, sem engine Rust) · sharp 0.35.4 · Tailwind 4.3.3.
+Next 16.4.6 · React 19.2.9 · Prisma 7.10 (gerador `prisma-client` +
+`@prisma/adapter-pg`, sem engine Rust) · sharp 0.35.6 · Tailwind 4.3.3.
 
 Deliberadamente **não** atualizados, por serem major sem ganho para o site:
 TypeScript 7, ESLint 10, OpenAI SDK 7, Prisma 8 (ainda RC).
+
+## Conciliação de 19/12/2026
+
+O código publicado em 15/10 continha uma revisão de memória sobre a base
+`2fef228` que ainda não estava no histórico do GitHub. A conciliação incorpora
+aquela revisão e os cinco commits locais até `493240f`. As medições históricas
+não representam garantias de consumo. Os overrides no pnpm aplicam correções
+pontuais em três dependências do CLI Prisma. Removê-los quando as dependências
+diretas incorporarem as correções e repetir validação, migrações e testes.
+
+A cópia prévia inclui bundle Git, dois arquivos de fontes e dump PostgreSQL no
+diretório local `backups/20261219-pre-captacao`, fora de Git e do deploy.
+O arquivo principal guarda os fontes do site, o auxiliar inclui medições e
+scripts. Não publicar backups. Para recuperar o estado anterior da aplicação,
+usar a implantação de 15/10/2026 na Railway ou reconstruir os fontes salvos.
+O rollback de código não exige restauração do banco nem alterações no bucket.

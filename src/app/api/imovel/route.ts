@@ -7,8 +7,13 @@ import {
   PropertyType,
 } from "@/generated/prisma/enums";
 import { requirePrisma } from "@/lib/prisma";
-import { revalidatePropertyRoutes } from "@/lib/revalidate";
 import { moveObject, generateFinalPath, generateTempPath } from "@/lib/storage";
+import { revalidatePropertyRoutes } from "@/lib/revalidate";
+import {
+  cleanNeighborhoodName,
+  isRealNeighborhood,
+  matchExistingNeighborhood,
+} from "@/lib/format";
 
 type PropertyImageInput = {
   src: string;
@@ -123,6 +128,39 @@ async function generateUniqueSlug(baseSlug: string): Promise<string> {
 }
 
 const DEFAULT_NEIGHBORHOOD = 'A definir'
+
+/// Reaproveita a grafia de um bairro ja cadastrado.
+///
+/// O mesmo bairro chega escrito de varias formas: "Centro", "centro", "Centro
+/// Corumba", "Centro de Corumba", "Aeroporto", "Bairro Aeroporto". Para o site
+/// eram bairros diferentes: a pagina de categoria listava todos na mesma frase
+/// e a busca por bairro encontrava so uma fracao dos imoveis.
+///
+/// A comparacao fica em `matchExistingNeighborhood`, junto das funcoes que o
+/// site usa para exibir — assim o que e gravado e o que aparece na pagina nunca
+/// divergem. Bairro realmente novo e gravado com o nome limpo do input.
+async function canonicalNeighborhood(
+  input: string,
+  citySlug?: string,
+): Promise<string> {
+  const trimmed = input.trim().replace(/\s+/g, ' ')
+  if (!trimmed) return DEFAULT_NEIGHBORHOOD
+  if (!isRealNeighborhood(trimmed)) return DEFAULT_NEIGHBORHOOD
+
+  const existing = await requirePrisma().property.findMany({
+    where: citySlug ? { citySlug } : undefined,
+    select: { neighborhood: true },
+    distinct: ['neighborhood'],
+  })
+
+  const match = matchExistingNeighborhood(
+    trimmed,
+    existing.map((row) => row.neighborhood).filter(Boolean),
+  )
+
+  return match ?? cleanNeighborhoodName(trimmed)
+}
+
 const DEFAULT_TOTAL_AREA = 1
 /// Placeholder local. Nunca usar foto de banco de imagens como capa: o visitante
 /// veria uma casa genérica ilustrando um imóvel real.
@@ -400,7 +438,7 @@ export async function POST(req: Request) {
       : String(city)
 
     const neighborhood = isNonEmptyString(data?.neighborhood)
-      ? String(data.neighborhood).trim()
+      ? await canonicalNeighborhood(String(data.neighborhood), citySlug)
       : DEFAULT_NEIGHBORHOOD
 
     const shortDescription = isNonEmptyString(data?.shortDescription)
@@ -539,7 +577,7 @@ export async function POST(req: Request) {
             });
 
             if (finalProperty) {
-              revalidatePropertyRoutes(finalProperty.slug);
+              await revalidatePropertyRoutes([finalProperty.slug]);
               return NextResponse.json(
                 { property: serializeProperty(finalProperty) },
                 { status: 201 }
@@ -548,7 +586,7 @@ export async function POST(req: Request) {
           }
         }
 
-        revalidatePropertyRoutes(updatedProperty.slug);
+        await revalidatePropertyRoutes([updatedProperty.slug]);
         return NextResponse.json(
           { property: serializeProperty(updatedProperty) },
           { status: 201 }
@@ -556,7 +594,7 @@ export async function POST(req: Request) {
       }
     }
 
-    revalidatePropertyRoutes(property.slug);
+    await revalidatePropertyRoutes([property.slug]);
     return NextResponse.json(
       { property: serializeProperty(property) },
       { status: 201 }
@@ -594,7 +632,7 @@ export async function PUT(req: Request) {
         ...(isNonEmptyString(data.id) ? { id: data.id } : {}),
         ...(isNonEmptyString(data.slug) ? { slug: data.slug } : {}),
       },
-      select: { id: true },
+      select: { id: true, slug: true },
     });
 
     if (!existing) {
@@ -624,6 +662,12 @@ export async function PUT(req: Request) {
       ? normalizeImages(data.images)
       : undefined;
 
+    // Mesma normalização da criação: a edição também precisa cair na grafia já
+    // existente, senão o bairro corrigido aqui vira um bairro novo.
+    const neighborhood = isNonEmptyString(data.neighborhood)
+      ? await canonicalNeighborhood(String(data.neighborhood), data.citySlug)
+      : undefined;
+
     await prisma.property.update({
       where: { id: existing.id },
       data: {
@@ -633,9 +677,7 @@ export async function PUT(req: Request) {
         ...(data.type ? { type: data.type } : {}),
         ...(data.city ? { city: data.city } : {}),
         ...(isNonEmptyString(data.citySlug) ? { citySlug: data.citySlug } : {}),
-        ...(isNonEmptyString(data.neighborhood)
-          ? { neighborhood: data.neighborhood }
-          : {}),
+        ...(neighborhood ? { neighborhood } : {}),
         ...(Number.isFinite(data.price) ? { price: Number(data.price) } : {}),
         ...(data.priceSuffix !== undefined ? { priceSuffix: data.priceSuffix } : {}),
         ...(data.priceNote !== undefined ? { priceNote: data.priceNote } : {}),
@@ -686,7 +728,12 @@ export async function PUT(req: Request) {
       },
     });
 
-    revalidatePropertyRoutes(property?.slug);
+    // O slug pode ter mudado nesta edição. Revalidar os dois caminhos: o antigo
+    // para o buscador ver que virou 404, o novo para ele descobrir a URL nova.
+    const affectedSlugs = Array.from(
+      new Set([existing.slug, property?.slug].filter(Boolean) as string[])
+    );
+    await revalidatePropertyRoutes(affectedSlugs);
 
     return NextResponse.json({
       property: property ? serializeProperty(property) : null,
@@ -735,8 +782,6 @@ export async function DELETE(req: Request) {
         ...(isNonEmptyString(id) ? { id } : {}),
         ...(isNonEmptyString(slug) ? { slug } : {}),
       },
-      // `slug` entra no select porque a invalidação de cache precisa saber qual
-      // página de detalhe derrubar.
       select: { id: true, slug: true },
     });
 
@@ -749,7 +794,10 @@ export async function DELETE(req: Request) {
 
     await prisma.property.delete({ where: { id: existing.id } });
 
-    revalidatePropertyRoutes(existing.slug);
+    // A URL removida também é notificada: é assim que o buscador descobre que
+    // deve tirar o anúncio do índice em vez de continuar mandando visita para
+    // uma página que agora é 404.
+    await revalidatePropertyRoutes([existing.slug]);
 
     return NextResponse.json({ message: "Imóvel removido com sucesso." });
   } catch (error) {

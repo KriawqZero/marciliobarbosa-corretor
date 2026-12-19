@@ -1,13 +1,26 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { Container } from '@/components/layout/container'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { ContactSection } from '@/components/shared/contact-section'
-import { BROKER_NAME } from '@/lib/constants'
+import { JsonLd } from '@/components/shared/json-ld'
+import { buildContactPageJsonLd, buildGraph } from '@/lib/jsonld'
+import { BROKER_NAME, BROKER_PHONE_DISPLAY } from '@/lib/constants'
+import { buildMetadata } from '@/lib/metadata'
 
-export const metadata: Metadata = {
-  title: 'Entre em Contato',
-  description: `Entre em contato com ${BROKER_NAME}, corretor de imóveis em Corumbá e Ladário. Atendimento via WhatsApp, telefone e e-mail.`,
-}
+/// Era a única página sem canônica, sem imagem social e fora do `buildMetadata`
+/// — ou seja, sem as diretivas de robots do resto do site. Compartilhada no
+/// WhatsApp, aparecia sem foto nenhuma.
+export const metadata: Metadata = buildMetadata({
+  path: '/contato',
+  title: {
+    absolute: `Contato — ${BROKER_NAME}, Corretor em Corumbá-MS`,
+  },
+  description: `Fale com ${BROKER_NAME}, corretor de imóveis em Corumbá-MS e Ladário-MS. Atendimento por WhatsApp ${BROKER_PHONE_DISPLAY}, telefone e e-mail.`,
+  alternates: {
+    canonical: '/contato',
+  },
+})
 
 export default function ContatoPage() {
   return (
@@ -84,10 +97,26 @@ export default function ContatoPage() {
                 O formulário será ativado em breve. Enquanto isso, entre em
                 contato pelo WhatsApp para atendimento imediato.
               </p>
+              {/* Aviso de privacidade junto do formulário, e não só no rodapé:
+                  é aqui que os dados seriam entregues, e a LGPD pede que a
+                  finalidade esteja declarada antes da coleta. */}
+              <p className="text-xs text-cinza-600">
+                Ao enviar, seus dados são usados apenas para responder ao seu
+                contato. Veja a{' '}
+                <Link
+                  href="/privacidade"
+                  className="font-medium text-azul-escuro underline underline-offset-2"
+                >
+                  Política de Privacidade
+                </Link>
+                .
+              </p>
             </form>
           </div>
         </div>
       </Container>
+
+      <JsonLd data={buildGraph(buildContactPageJsonLd())} />
     </section>
   )
 }

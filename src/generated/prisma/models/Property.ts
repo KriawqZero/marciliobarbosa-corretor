@@ -355,7 +355,7 @@ export type PropertyGroupByOutputType = {
   _max: PropertyMaxAggregateOutputType | null
 }
 
-type GetPropertyGroupByPayload<T extends PropertyGroupByArgs> = Prisma.PrismaPromise<
+export type GetPropertyGroupByPayload<T extends PropertyGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<PropertyGroupByOutputType, T['by']> &
       {

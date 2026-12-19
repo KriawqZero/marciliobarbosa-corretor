@@ -1,49 +1,63 @@
+import { connection } from 'next/server'
 import type { Metadata } from 'next'
 import { HeroSection } from '@/components/sections/hero-section'
 import { RecentProperties } from '@/components/sections/recent-properties'
 import { BrokerStrip } from '@/components/sections/broker-strip'
-import { buildMetadata, DEFAULT_SOCIAL_IMAGE } from '@/lib/metadata'
+import { JsonLd } from '@/components/shared/json-ld'
+import {
+  buildGraph,
+  buildItemListJsonLd,
+  ORGANIZATION_ID,
+  WEBSITE_ID,
+} from '@/lib/jsonld'
+import {
+  buildMetadata,
+  DEFAULT_SOCIAL_IMAGE,
+  SITE_URL,
+  getAbsoluteUrl,
+} from '@/lib/metadata'
 import {
   getRecentProperties,
   getCatalogCounts,
 } from '@/data/services/properties'
-import {
-  BROKER_NAME,
-  BROKER_PHONE_DISPLAY,
-  BROKER_EMAIL,
-  SITE_NAME,
-} from '@/lib/constants'
+import { BROKER_NAME, SITE_NAME } from '@/lib/constants'
 
-// Era `force-dynamic` + `revalidate = 0`, o que mandava toda visita ao banco
-// para renderizar a mesma home. O cadastro pelo app agora chama
-// `revalidatePropertyRoutes` (src/lib/revalidate.ts), então o imóvel novo
-// aparece na hora; os 5 minutos são só o teto para qualquer alteração que
-// escape desse caminho.
+// O catálogo é invalidado em cada gravação. O build sem banco mantém a
+// renderização sob demanda do deploy anterior usando a consulta em cache.
 export const revalidate = 300
 
 export const metadata: Metadata = buildMetadata({
   path: '/',
-  title: `${SITE_NAME} — Imoveis em Corumba e Ladario`,
+  /// `absolute` porque o layout acrescenta " | Corretor Marcilio Barbosa" a
+  /// qualquer título simples — e o nome do corretor já está aqui. Sem isto o
+  /// resultado de busca da home exibia a marca duas vezes.
+  ///
+  /// Acentuação restaurada: o title é o texto que a pessoa lê no resultado, e
+  /// "Imoveis em Corumba" passa impressão de site descuidado, além de não bater
+  /// com o termo digitado, que vem acentuado.
+  title: {
+    absolute: `${BROKER_NAME} — Corretor de Imóveis em Corumbá e Ladário-MS`,
+  },
   description:
-    'Imoveis em Corumba-MS e Ladario-MS com atendimento direto no WhatsApp. Casas, apartamentos, terrenos e oportunidades especiais para compra e aluguel.',
+    'Corretor de imóveis em Corumbá-MS e Ladário-MS. Casas, apartamentos, terrenos, pontos comerciais e áreas rurais para comprar ou alugar, com atendimento direto pelo WhatsApp.',
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: `${SITE_NAME} — Imoveis em Corumba e Ladario`,
+    title: `${SITE_NAME} — Imóveis em Corumbá e Ladário-MS`,
     description:
-      'Confira imoveis selecionados em Corumba e Ladario com atendimento rapido e personalizado.',
+      'Imóveis selecionados em Corumbá e Ladário, com atendimento rápido e direto com o corretor.',
     images: [
       {
         url: DEFAULT_SOCIAL_IMAGE,
         width: 1200,
         height: 1200,
-        alt: `${BROKER_NAME} - corretor de imoveis em Corumba e Ladario`,
+        alt: `${BROKER_NAME} — corretor de imóveis em Corumbá e Ladário-MS`,
       },
     ],
   },
   twitter: {
-    title: `${SITE_NAME} — Imoveis em Corumba e Ladario`,
+    title: `${SITE_NAME} — Imóveis em Corumbá e Ladário-MS`,
     description:
       'Casas, terrenos, apartamentos e oportunidades especiais com atendimento via WhatsApp.',
     images: [DEFAULT_SOCIAL_IMAGE],
@@ -51,16 +65,19 @@ export const metadata: Metadata = buildMetadata({
 })
 
 export default async function Home() {
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || 'https://marciliobarbosacorretor.com.br'
-
+  if (!process.env.DATABASE_URL) await connection()
   // Uma espera só, em paralelo, e a página inteira pinta de uma vez. Sem
   // esqueleto de página inteira e sem seções chegando depois — as duas coisas
   // que produziam deslocamento de layout.
   const [recent, counts] = await Promise.all([
     getRecentProperties(6),
     getCatalogCounts(),
-  ])
+  ]).catch(async (error: unknown) => {
+    // Na Railway o banco privado pode existir só em runtime. Não congelar uma
+    // home vazia se o build receber a URL antes de ter acesso à rede privada.
+    await connection()
+    throw error
+  })
 
   return (
     <>
@@ -68,38 +85,23 @@ export default async function Home() {
       <RecentProperties properties={recent} total={counts.total} />
       <BrokerStrip />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'RealEstateAgent',
-            name: BROKER_NAME,
-            url: siteUrl,
-            telephone: BROKER_PHONE_DISPLAY,
-            email: BROKER_EMAIL,
-            areaServed: [
-              {
-                '@type': 'City',
-                name: 'Corumbá',
-                address: {
-                  '@type': 'PostalAddress',
-                  addressRegion: 'MS',
-                  addressCountry: 'BR',
-                },
-              },
-              {
-                '@type': 'City',
-                name: 'Ladário',
-                address: {
-                  '@type': 'PostalAddress',
-                  addressRegion: 'MS',
-                  addressCountry: 'BR',
-                },
-              },
-            ],
-          }),
-        }}
+      {/* O bloco do corretor saiu daqui: agora vive no layout, com `@id`, e
+          vale para o site inteiro. Aqui fica só o que é específico da home —
+          a lista dos imóveis em destaque. */}
+      <JsonLd
+        data={buildGraph(
+          {
+            '@type': 'WebPage',
+            '@id': `${SITE_URL}/#pagina`,
+            url: `${SITE_URL}/`,
+            name: `Corretor de Imóveis em Corumbá e Ladário-MS — ${BROKER_NAME}`,
+            inLanguage: 'pt-BR',
+            isPartOf: { '@id': WEBSITE_ID },
+            about: { '@id': ORGANIZATION_ID },
+            primaryImageOfPage: getAbsoluteUrl('/marcilio.jpg'),
+          },
+          buildItemListJsonLd(recent, { path: '/', limit: recent.length || 1 }),
+        )}
       />
     </>
   )

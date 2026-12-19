@@ -47,3 +47,7 @@ yarn-error.log*
 next-env.d.ts
 
 /prisma/generated/prisma
+
+# Local synthetic smoke tests
+/benchmarks/
+/public/memory-fixtures/
