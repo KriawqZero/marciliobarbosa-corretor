@@ -46,6 +46,7 @@ type PrismaPropertyWithImages = {
   bedrooms: number | null
   bathrooms: number | null
   parkingSpaces: number | null
+  hideArea: boolean
   totalArea: number
   builtArea: number | null
   coverImageUrl: string
@@ -77,8 +78,8 @@ function serializeProperty(property: PrismaPropertyWithImages): Property {
     bedrooms: property.bedrooms ?? null,
     bathrooms: property.bathrooms ?? null,
     parkingSpaces: property.parkingSpaces ?? null,
-    totalArea: Number(property.totalArea),
-    builtArea: property.builtArea ?? null,
+    totalArea: property.hideArea ? 0 : Number(property.totalArea),
+    builtArea: property.hideArea ? null : property.builtArea ?? null,
     coverImage: property.coverImageUrl,
     gallery: (property.images ?? []).map((img) => ({
       src: img.src,
@@ -162,14 +163,14 @@ const getPropertiesCached = unstable_cache(
     const properties = await prisma!.property.findMany({
       where,
       include: {
-        images: { orderBy: { sortOrder: 'asc' } },
+        images: { where: { hidden: false }, orderBy: { sortOrder: 'asc' } },
       },
       orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }],
     })
 
     return properties.map(serializeProperty)
   },
-  ['visible-v1', 'properties-list'],
+  ['visible-v3', 'properties-list'],
   CACHE_OPTIONS,
 )
 
@@ -185,14 +186,14 @@ const getPropertyBySlugCached = unstable_cache(
     const property = await prisma!.property.findFirst({
       where: { slug, siteVisible: true },
       include: {
-        images: { orderBy: { sortOrder: 'asc' } },
+        images: { where: { hidden: false }, orderBy: { sortOrder: 'asc' } },
       },
     })
 
     if (!property) return null
     return serializeProperty(property)
   },
-  ['visible-v1', 'property-by-slug'],
+  ['visible-v3', 'property-by-slug'],
   CACHE_OPTIONS,
 )
 
@@ -208,7 +209,7 @@ const getFeaturedPropertiesCached = unstable_cache(
     const properties = await prisma!.property.findMany({
       where: { siteVisible: true, featured: true, status: PropertyStatus.disponivel },
       include: {
-        images: { orderBy: { sortOrder: 'asc' } },
+        images: { where: { hidden: false }, orderBy: { sortOrder: 'asc' } },
       },
       orderBy: [{ createdAt: 'desc' }],
       take: 50,
@@ -216,7 +217,7 @@ const getFeaturedPropertiesCached = unstable_cache(
 
     return properties.map(serializeProperty)
   },
-  ['visible-v1', 'featured-properties'],
+  ['visible-v3', 'featured-properties'],
   CACHE_OPTIONS,
 )
 
@@ -230,7 +231,7 @@ const getRecentPropertiesCached = unstable_cache(
     const properties = await prisma!.property.findMany({
       where: { siteVisible: true, status: PropertyStatus.disponivel },
       include: {
-        images: { orderBy: { sortOrder: 'asc' } },
+        images: { where: { hidden: false }, orderBy: { sortOrder: 'asc' } },
       },
       orderBy: [{ createdAt: 'desc' }],
       take: limit,
@@ -238,7 +239,7 @@ const getRecentPropertiesCached = unstable_cache(
 
     return properties.map(serializeProperty)
   },
-  ['visible-v1', 'recent-properties'],
+  ['visible-v3', 'recent-properties'],
   CACHE_OPTIONS,
 )
 
@@ -277,7 +278,7 @@ const getCatalogCountsCached = unstable_cache(
 
     return { total, byType, byCity }
   },
-  ['visible-v1', 'catalog-counts'],
+  ['visible-v3', 'catalog-counts'],
   CACHE_OPTIONS,
 )
 
@@ -292,7 +293,7 @@ const getSpecialOpportunitiesCached = unstable_cache(
     const properties = await prisma!.property.findMany({
       where: { siteVisible: true, specialOpportunity: true, status: PropertyStatus.disponivel },
       include: {
-        images: { orderBy: { sortOrder: 'asc' } },
+        images: { where: { hidden: false }, orderBy: { sortOrder: 'asc' } },
       },
       orderBy: [{ createdAt: 'desc' }],
       take: 50,
@@ -300,7 +301,7 @@ const getSpecialOpportunitiesCached = unstable_cache(
 
     return properties.map(serializeProperty)
   },
-  ['visible-v1', 'special-opportunities'],
+  ['visible-v3', 'special-opportunities'],
   CACHE_OPTIONS,
 )
 
@@ -326,7 +327,7 @@ const getRelatedPropertiesCached = unstable_cache(
         OR: [{ citySlug }, { type: type as PropertyType }],
       },
       include: {
-        images: { orderBy: { sortOrder: 'asc' } },
+        images: { where: { hidden: false }, orderBy: { sortOrder: 'asc' } },
       },
       orderBy: [{ createdAt: 'desc' }],
       take: limit,
@@ -334,7 +335,7 @@ const getRelatedPropertiesCached = unstable_cache(
 
     return related.map(serializeProperty)
   },
-  ['visible-v1', 'related-properties'],
+  ['visible-v3', 'related-properties'],
   CACHE_OPTIONS,
 )
 
@@ -360,7 +361,7 @@ const getPropertiesCountCached = unstable_cache(
     const where = buildPrismaWhere(filter)
     return prisma!.property.count({ where })
   },
-  ['visible-v1', 'properties-count'],
+  ['visible-v3', 'properties-count'],
   CACHE_OPTIONS,
 )
 
@@ -419,7 +420,7 @@ const getCategoryFacetsCached = unstable_cache(
       neighborhoods,
     }
   },
-  ['visible-v1', 'category-facets'],
+  ['visible-v3', 'category-facets'],
   CACHE_OPTIONS,
 )
 
@@ -445,7 +446,7 @@ const getUsedNeighborhoodsCached = unstable_cache(
 
     return dedupeNeighborhoods(rows.map((row) => row.neighborhood ?? ''))
   },
-  ['visible-v1', 'used-neighborhoods'],
+  ['visible-v3', 'used-neighborhoods'],
   CACHE_OPTIONS,
 )
 
@@ -469,7 +470,7 @@ const getPropertiesPagedCached = unstable_cache(
       prisma!.property.findMany({
         where,
         include: {
-          images: { orderBy: { sortOrder: 'asc' } },
+          images: { where: { hidden: false }, orderBy: { sortOrder: 'asc' } },
         },
         orderBy:
           order === 'preco_asc'
@@ -484,7 +485,7 @@ const getPropertiesPagedCached = unstable_cache(
 
     return { total, items: properties.map(serializeProperty) }
   },
-  ['visible-v1', 'properties-paged'],
+  ['visible-v3', 'properties-paged'],
   CACHE_OPTIONS,
 )
 

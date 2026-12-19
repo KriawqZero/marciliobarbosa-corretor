@@ -39,6 +39,7 @@ export type PropertyImageSumAggregateOutputType = {
 }
 
 export type PropertyImageMinAggregateOutputType = {
+  hidden: boolean | null
   id: string | null
   sortOrder: number | null
   src: string | null
@@ -51,6 +52,7 @@ export type PropertyImageMinAggregateOutputType = {
 }
 
 export type PropertyImageMaxAggregateOutputType = {
+  hidden: boolean | null
   id: string | null
   sortOrder: number | null
   src: string | null
@@ -63,6 +65,7 @@ export type PropertyImageMaxAggregateOutputType = {
 }
 
 export type PropertyImageCountAggregateOutputType = {
+  hidden: number
   id: number
   sortOrder: number
   src: number
@@ -89,6 +92,7 @@ export type PropertyImageSumAggregateInputType = {
 }
 
 export type PropertyImageMinAggregateInputType = {
+  hidden?: true
   id?: true
   sortOrder?: true
   src?: true
@@ -101,6 +105,7 @@ export type PropertyImageMinAggregateInputType = {
 }
 
 export type PropertyImageMaxAggregateInputType = {
+  hidden?: true
   id?: true
   sortOrder?: true
   src?: true
@@ -113,6 +118,7 @@ export type PropertyImageMaxAggregateInputType = {
 }
 
 export type PropertyImageCountAggregateInputType = {
+  hidden?: true
   id?: true
   sortOrder?: true
   src?: true
@@ -212,6 +218,7 @@ export type PropertyImageGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 export type PropertyImageGroupByOutputType = {
+  hidden: boolean
   id: string
   sortOrder: number
   src: string
@@ -247,6 +254,7 @@ export type PropertyImageWhereInput = {
   AND?: Prisma.PropertyImageWhereInput | Prisma.PropertyImageWhereInput[]
   OR?: Prisma.PropertyImageWhereInput[]
   NOT?: Prisma.PropertyImageWhereInput | Prisma.PropertyImageWhereInput[]
+  hidden?: Prisma.BoolFilter<"PropertyImage"> | boolean
   id?: Prisma.StringFilter<"PropertyImage"> | string
   sortOrder?: Prisma.IntFilter<"PropertyImage"> | number
   src?: Prisma.StringFilter<"PropertyImage"> | string
@@ -260,6 +268,7 @@ export type PropertyImageWhereInput = {
 }
 
 export type PropertyImageOrderByWithRelationInput = {
+  hidden?: Prisma.SortOrder
   id?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   src?: Prisma.SortOrder
@@ -277,6 +286,7 @@ export type PropertyImageWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.PropertyImageWhereInput | Prisma.PropertyImageWhereInput[]
   OR?: Prisma.PropertyImageWhereInput[]
   NOT?: Prisma.PropertyImageWhereInput | Prisma.PropertyImageWhereInput[]
+  hidden?: Prisma.BoolFilter<"PropertyImage"> | boolean
   sortOrder?: Prisma.IntFilter<"PropertyImage"> | number
   src?: Prisma.StringFilter<"PropertyImage"> | string
   alt?: Prisma.StringFilter<"PropertyImage"> | string
@@ -289,6 +299,7 @@ export type PropertyImageWhereUniqueInput = Prisma.AtLeast<{
 }, "id">
 
 export type PropertyImageOrderByWithAggregationInput = {
+  hidden?: Prisma.SortOrder
   id?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   src?: Prisma.SortOrder
@@ -309,6 +320,7 @@ export type PropertyImageScalarWhereWithAggregatesInput = {
   AND?: Prisma.PropertyImageScalarWhereWithAggregatesInput | Prisma.PropertyImageScalarWhereWithAggregatesInput[]
   OR?: Prisma.PropertyImageScalarWhereWithAggregatesInput[]
   NOT?: Prisma.PropertyImageScalarWhereWithAggregatesInput | Prisma.PropertyImageScalarWhereWithAggregatesInput[]
+  hidden?: Prisma.BoolWithAggregatesFilter<"PropertyImage"> | boolean
   id?: Prisma.StringWithAggregatesFilter<"PropertyImage"> | string
   sortOrder?: Prisma.IntWithAggregatesFilter<"PropertyImage"> | number
   src?: Prisma.StringWithAggregatesFilter<"PropertyImage"> | string
@@ -321,6 +333,7 @@ export type PropertyImageScalarWhereWithAggregatesInput = {
 }
 
 export type PropertyImageCreateInput = {
+  hidden?: boolean
   id?: string
   sortOrder?: number
   src: string
@@ -333,6 +346,7 @@ export type PropertyImageCreateInput = {
 }
 
 export type PropertyImageUncheckedCreateInput = {
+  hidden?: boolean
   id?: string
   sortOrder?: number
   src: string
@@ -345,6 +359,7 @@ export type PropertyImageUncheckedCreateInput = {
 }
 
 export type PropertyImageUpdateInput = {
+  hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   src?: Prisma.StringFieldUpdateOperationsInput | string
@@ -357,6 +372,7 @@ export type PropertyImageUpdateInput = {
 }
 
 export type PropertyImageUncheckedUpdateInput = {
+  hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   src?: Prisma.StringFieldUpdateOperationsInput | string
@@ -369,6 +385,7 @@ export type PropertyImageUncheckedUpdateInput = {
 }
 
 export type PropertyImageCreateManyInput = {
+  hidden?: boolean
   id?: string
   sortOrder?: number
   src: string
@@ -381,6 +398,7 @@ export type PropertyImageCreateManyInput = {
 }
 
 export type PropertyImageUpdateManyMutationInput = {
+  hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   src?: Prisma.StringFieldUpdateOperationsInput | string
@@ -392,6 +410,7 @@ export type PropertyImageUpdateManyMutationInput = {
 }
 
 export type PropertyImageUncheckedUpdateManyInput = {
+  hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   src?: Prisma.StringFieldUpdateOperationsInput | string
@@ -414,6 +433,7 @@ export type PropertyImageOrderByRelationAggregateInput = {
 }
 
 export type PropertyImageCountOrderByAggregateInput = {
+  hidden?: Prisma.SortOrder
   id?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   src?: Prisma.SortOrder
@@ -432,6 +452,7 @@ export type PropertyImageAvgOrderByAggregateInput = {
 }
 
 export type PropertyImageMaxOrderByAggregateInput = {
+  hidden?: Prisma.SortOrder
   id?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   src?: Prisma.SortOrder
@@ -444,6 +465,7 @@ export type PropertyImageMaxOrderByAggregateInput = {
 }
 
 export type PropertyImageMinOrderByAggregateInput = {
+  hidden?: Prisma.SortOrder
   id?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   src?: Prisma.SortOrder
@@ -504,6 +526,7 @@ export type PropertyImageUncheckedUpdateManyWithoutPropertyNestedInput = {
 }
 
 export type PropertyImageCreateWithoutPropertyInput = {
+  hidden?: boolean
   id?: string
   sortOrder?: number
   src: string
@@ -515,6 +538,7 @@ export type PropertyImageCreateWithoutPropertyInput = {
 }
 
 export type PropertyImageUncheckedCreateWithoutPropertyInput = {
+  hidden?: boolean
   id?: string
   sortOrder?: number
   src: string
@@ -555,6 +579,7 @@ export type PropertyImageScalarWhereInput = {
   AND?: Prisma.PropertyImageScalarWhereInput | Prisma.PropertyImageScalarWhereInput[]
   OR?: Prisma.PropertyImageScalarWhereInput[]
   NOT?: Prisma.PropertyImageScalarWhereInput | Prisma.PropertyImageScalarWhereInput[]
+  hidden?: Prisma.BoolFilter<"PropertyImage"> | boolean
   id?: Prisma.StringFilter<"PropertyImage"> | string
   sortOrder?: Prisma.IntFilter<"PropertyImage"> | number
   src?: Prisma.StringFilter<"PropertyImage"> | string
@@ -567,6 +592,7 @@ export type PropertyImageScalarWhereInput = {
 }
 
 export type PropertyImageCreateManyPropertyInput = {
+  hidden?: boolean
   id?: string
   sortOrder?: number
   src: string
@@ -578,6 +604,7 @@ export type PropertyImageCreateManyPropertyInput = {
 }
 
 export type PropertyImageUpdateWithoutPropertyInput = {
+  hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   src?: Prisma.StringFieldUpdateOperationsInput | string
@@ -589,6 +616,7 @@ export type PropertyImageUpdateWithoutPropertyInput = {
 }
 
 export type PropertyImageUncheckedUpdateWithoutPropertyInput = {
+  hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   src?: Prisma.StringFieldUpdateOperationsInput | string
@@ -600,6 +628,7 @@ export type PropertyImageUncheckedUpdateWithoutPropertyInput = {
 }
 
 export type PropertyImageUncheckedUpdateManyWithoutPropertyInput = {
+  hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   src?: Prisma.StringFieldUpdateOperationsInput | string
@@ -613,6 +642,7 @@ export type PropertyImageUncheckedUpdateManyWithoutPropertyInput = {
 
 
 export type PropertyImageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  hidden?: boolean
   id?: boolean
   sortOrder?: boolean
   src?: boolean
@@ -626,6 +656,7 @@ export type PropertyImageSelect<ExtArgs extends runtime.Types.Extensions.Interna
 }, ExtArgs["result"]["propertyImage"]>
 
 export type PropertyImageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  hidden?: boolean
   id?: boolean
   sortOrder?: boolean
   src?: boolean
@@ -639,6 +670,7 @@ export type PropertyImageSelectCreateManyAndReturn<ExtArgs extends runtime.Types
 }, ExtArgs["result"]["propertyImage"]>
 
 export type PropertyImageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  hidden?: boolean
   id?: boolean
   sortOrder?: boolean
   src?: boolean
@@ -652,6 +684,7 @@ export type PropertyImageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
 }, ExtArgs["result"]["propertyImage"]>
 
 export type PropertyImageSelectScalar = {
+  hidden?: boolean
   id?: boolean
   sortOrder?: boolean
   src?: boolean
@@ -663,7 +696,7 @@ export type PropertyImageSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PropertyImageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sortOrder" | "src" | "alt" | "width" | "height" | "propertyId" | "createdAt" | "updatedAt", ExtArgs["result"]["propertyImage"]>
+export type PropertyImageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"hidden" | "id" | "sortOrder" | "src" | "alt" | "width" | "height" | "propertyId" | "createdAt" | "updatedAt", ExtArgs["result"]["propertyImage"]>
 export type PropertyImageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   property?: boolean | Prisma.PropertyDefaultArgs<ExtArgs>
 }
@@ -680,6 +713,7 @@ export type $PropertyImagePayload<ExtArgs extends runtime.Types.Extensions.Inter
     property: Prisma.$PropertyPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    hidden: boolean
     id: string
     /**
      * Ordem da galeria (0..n). Ajuda a manter a sequência de thumbnails.
@@ -775,8 +809,8 @@ export interface PropertyImageDelegate<ExtArgs extends runtime.Types.Extensions.
    * // Get first 10 PropertyImages
    * const propertyImages = await prisma.propertyImage.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const propertyImageWithIdOnly = await prisma.propertyImage.findMany({ select: { id: true } })
+   * // Only select the `hidden`
+   * const propertyImageWithHiddenOnly = await prisma.propertyImage.findMany({ select: { hidden: true } })
    * 
    */
   findMany<T extends PropertyImageFindManyArgs>(args?: Prisma.SelectSubset<T, PropertyImageFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PropertyImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -820,9 +854,9 @@ export interface PropertyImageDelegate<ExtArgs extends runtime.Types.Extensions.
    *   ]
    * })
    * 
-   * // Create many PropertyImages and only return the `id`
-   * const propertyImageWithIdOnly = await prisma.propertyImage.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many PropertyImages and only return the `hidden`
+   * const propertyImageWithHiddenOnly = await prisma.propertyImage.createManyAndReturn({
+   *   select: { hidden: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -911,9 +945,9 @@ export interface PropertyImageDelegate<ExtArgs extends runtime.Types.Extensions.
    *   ]
    * })
    * 
-   * // Update zero or more PropertyImages and only return the `id`
-   * const propertyImageWithIdOnly = await prisma.propertyImage.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more PropertyImages and only return the `hidden`
+   * const propertyImageWithHiddenOnly = await prisma.propertyImage.updateManyAndReturn({
+   *   select: { hidden: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1116,6 +1150,7 @@ export interface Prisma__PropertyImageClient<T, Null = never, ExtArgs extends ru
  * Fields of the PropertyImage model
  */
 export interface PropertyImageFieldRefs {
+  readonly hidden: Prisma.FieldRef<"PropertyImage", 'Boolean'>
   readonly id: Prisma.FieldRef<"PropertyImage", 'String'>
   readonly sortOrder: Prisma.FieldRef<"PropertyImage", 'Int'>
   readonly src: Prisma.FieldRef<"PropertyImage", 'String'>

@@ -26,6 +26,10 @@ function current(preview: Preview, data: Data) {
 
 function approval(item: Listing, data: Data) {
   const { days, channels: selected, financing } = data
+  if (item.approvedForRelease && data.release !== true)
+    throw new RequestError('Para substituir uma autorização real por uma simulação, pause a ficha primeiro.', 409)
+  if (data.release === true && !item.siteVisible)
+    throw new RequestError('A ficha precisa estar visível no site.')
   const cep = data.cep ?? ''
   const usefulArea = data.usefulArea ?? null
   if (item.status !== 'disponivel' || item.state === 'pausado' || item.blockers.length)
@@ -39,6 +43,8 @@ function approval(item: Listing, data: Data) {
   if (usefulArea !== null && (typeof usefulArea !== 'number' || !Number.isFinite(usefulArea) || usefulArea <= 0 || usefulArea > 100000000))
     throw new RequestError('Confira a área útil ou deixe em branco.')
   if (financing !== 'sim' && financing !== 'nao' && financing !== 'desconhecido') throw new RequestError('Confira o financiamento.')
+  if (data.release === true && selected.every(c => c !== 'facebook' && c !== 'creci'))
+    throw new RequestError('Para divulgar, selecione a Página do Facebook ou a integração do CRECI.')
   if (financing === 'sim' && /n[aã]o\s+(?:aceita\s+|[eé]\s+)?financi/i.test(item.details))
     throw new RequestError('O texto da ficha indica que não financia. Corrija a divergência.', 422)
   return { channels: selected, days, cep: cep.replace('-', ''), financing, usefulArea }
@@ -118,9 +124,21 @@ async function change(tx: Tx, actor: Actor, data: Data) {
   const view = await snapshot(tx, actor.role)
   const { action, channel } = data
   if (action === 'carga') return batch(tx, actor, view, data)
+  if (action === 'confirmarBaixa') {
+    if (!isChannel(channel) || isPortal(channel) || data.checked !== true) throw conflict()
+    const removed = view.removals.find(t => t.id === data.id && t.channel === channel)
+    const item = removed ?? current(view, data)
+    const task = 'tasks' in item ? item.tasks.find(t => t.channel === channel && t.action === 'retirar') : removed
+    if (!task || (!task.published && !task.externalUrl) || task.externalUrl !== data.externalUrl ||
+        item.revision !== data.revision) throw conflict()
+    const propertyId = item.id
+    const previous = await tx.promotionTarget.delete({ where: { propertyId_channel: { propertyId, channel } } })
+    return log(tx, actor, propertyId, 'Baixa conferida no canal · ' + channels[channel],
+      { externalUrl: previous.externalUrl, publishedVersion: previous.publishedVersion })
+  }
   if (action === 'baixa') {
     const row = view.removals.find(t => t.id === data.id && t.channel === channel)
-    if (!row) throw conflict()
+    if (!row || row.published || row.externalUrl) throw conflict()
     await tx.promotionTarget.delete({ where: { propertyId_channel: { propertyId: row.id, channel: row.channel } } })
     return log(tx, actor, row.id, 'Baixa simulada após exclusão · ' + channels[row.channel], { externalUrl: row.externalUrl })
   }
@@ -136,18 +154,20 @@ async function change(tx: Tx, actor: Actor, data: Data) {
     const selectedPhotos = indexes.map(n => item.photoOptions[n])
     if (JSON.stringify(selectedPhotos) === JSON.stringify(item.photos) && !item.blockers.length) return
     await tx.promotion.update({ where, data: {
-      selectedPhotos, approvedBy: null, approvedVersion: null, approvedAt: null, expiresAt: null,
+      selectedPhotos, approvedForRelease: false, releaseSummary: null, approvedBy: null, approvedVersion: null, approvedAt: null, expiresAt: null,
     } })
     return log(tx, actor, propertyId, 'Fotos alteradas. Revise antes de aprovar.', { selectedPhotos, previous: item.photos })
   }
   if (action === 'aprovar') {
     const { days, ...fields } = approval(item, data)
+    const live = data.release === true
     const approvedAt = new Date()
     const expiresAt = new Date(approvedAt.getTime() + days * day)
     await tx.promotion.update({ where, data: { ...fields, approvedAt, expiresAt, approvedBy: actor.id,
+      approvedForRelease: live, releaseSummary: live ? item.releaseSummary : null,
       approvedVersion: item.version, paused: false } })
-    return log(tx, actor, propertyId, 'Aprovação para simulação por ' + days + ' dia(s) · ' + fields.channels.map(c => channels[c]).join(', '),
-      { ...fields, approvedAt: approvedAt.toISOString(), expiresAt: expiresAt.toISOString(), version: item.version,
+    return log(tx, actor, propertyId, (live ? 'Autorização de divulgação por ' : 'Aprovação para simulação por ') + days + ' dia(s) · ' + fields.channels.map(c => channels[c]).join(', '),
+      { ...fields, live, approvedAt: approvedAt.toISOString(), expiresAt: expiresAt.toISOString(), version: item.version,
         authorized: true, checked: true, title: item.title, price: item.price, photos: item.photos, details: item.details,
         city: item.city, neighborhood: item.neighborhood, purpose: item.purpose, type: item.type, totalArea: item.totalArea,
         builtArea: item.builtArea, bedrooms: item.bedrooms, bathrooms: item.bathrooms, parkingSpaces: item.parkingSpaces, links: item.links })
@@ -155,12 +175,24 @@ async function change(tx: Tx, actor: Actor, data: Data) {
   if (action === 'pausar' || action === 'restaurar') {
     const paused = action === 'pausar'
     if (paused === (item.state === 'pausado')) throw conflict()
-    await tx.promotion.update({ where, data: { paused, approvedBy: null, approvedVersion: null, approvedAt: null, expiresAt: null } })
+    await tx.promotion.update({ where, data: { paused, approvedForRelease: false, releaseSummary: null, approvedBy: null, approvedVersion: null, approvedAt: null, expiresAt: null } })
     return log(tx, actor, propertyId, paused ? 'Divulgação pausada' : 'Reaberto para revisão')
   }
   if (!isChannel(channel) || isPortal(channel)) throw new RequestError('Canal inválido.')
   const task = item.tasks.find(t => t.channel === channel)
   const key = { propertyId_channel: { propertyId, channel } }
+  const liveFacebook = item.approvedForRelease && item.siteVisible && item.selected.includes('facebook') && channel === 'facebook'
+  if (action === 'confirmarPublicacao') {
+    if (!liveFacebook || data.checked !== true || !task || !['incluir', 'atualizar'].includes(task.action)) throw conflict()
+    const externalUrl = reference(channel, data.externalUrl)
+    if (!externalUrl) throw new RequestError('Informe o endereço da publicação conferida.')
+    const state = { externalUrl, publishedVersion: targetVersion(item, channel), simulatedVersion: null }
+    await tx.promotionTarget.upsert({ where: key, update: state, create: { propertyId, channel, ...state } })
+    return log(tx, actor, propertyId, 'Publicação conferida · ' + channels[channel],
+      { ...state, previous: task.externalUrl })
+  }
+  if (task?.published || liveFacebook)
+    throw new RequestError('Uma publicação real exige conferência do corretor no canal.', 409)
   if (action === 'referencia') {
     const externalUrl = reference(channel, data.externalUrl)
     await tx.promotionTarget.upsert({ where: key, update: { externalUrl }, create: { propertyId, channel, externalUrl } })
@@ -169,7 +201,10 @@ async function change(tx: Tx, actor: Actor, data: Data) {
   }
   if (action !== 'simular') throw new RequestError('Ação desconhecida.')
   if (!task || task.action === 'manter' || (data.expected && task.action !== data.expected)) throw conflict()
-  if (task.action === 'retirar') await tx.promotionTarget.delete({ where: key })
+  if (task.action === 'retirar') {
+    if (task.externalUrl) throw new RequestError('Confira a retirada do anúncio no canal antes de dar baixa.', 409)
+    await tx.promotionTarget.delete({ where: key })
+  }
   else {
     const simulatedVersion = targetVersion(item, channel)
     await tx.promotionTarget.upsert({ where: key, update: { simulatedVersion }, create: { propertyId, channel, simulatedVersion } })
@@ -179,7 +214,7 @@ async function change(tx: Tx, actor: Actor, data: Data) {
 }
 
 export async function simulate(actor: Actor, data: Data) {
-  if (['aprovar', 'pausar', 'restaurar', 'fotos'].some(action => action === data.action) && actor.role !== 'corretor')
+  if (['aprovar', 'pausar', 'restaurar', 'fotos', 'confirmarBaixa', 'confirmarPublicacao'].some(action => action === data.action) && actor.role !== 'corretor')
     throw new RequestError('Acesso exclusivo do corretor.', 403)
   // Rede fora da transação. A revisão e a composição do lote são conferidas novamente dentro dela.
   if (data.action === 'aprovar') {

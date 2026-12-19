@@ -45,6 +45,8 @@ export type PromotionMinAggregateOutputType = {
   paused: boolean | null
   revision: number | null
   approvedVersion: string | null
+  approvedForRelease: boolean | null
+  releaseSummary: string | null
   approvedBy: string | null
   approvedAt: Date | null
   expiresAt: Date | null
@@ -62,6 +64,8 @@ export type PromotionMaxAggregateOutputType = {
   paused: boolean | null
   revision: number | null
   approvedVersion: string | null
+  approvedForRelease: boolean | null
+  releaseSummary: string | null
   approvedBy: string | null
   approvedAt: Date | null
   expiresAt: Date | null
@@ -81,6 +85,8 @@ export type PromotionCountAggregateOutputType = {
   paused: number
   revision: number
   approvedVersion: number
+  approvedForRelease: number
+  releaseSummary: number
   approvedBy: number
   approvedAt: number
   expiresAt: number
@@ -111,6 +117,8 @@ export type PromotionMinAggregateInputType = {
   paused?: true
   revision?: true
   approvedVersion?: true
+  approvedForRelease?: true
+  releaseSummary?: true
   approvedBy?: true
   approvedAt?: true
   expiresAt?: true
@@ -128,6 +136,8 @@ export type PromotionMaxAggregateInputType = {
   paused?: true
   revision?: true
   approvedVersion?: true
+  approvedForRelease?: true
+  releaseSummary?: true
   approvedBy?: true
   approvedAt?: true
   expiresAt?: true
@@ -147,6 +157,8 @@ export type PromotionCountAggregateInputType = {
   paused?: true
   revision?: true
   approvedVersion?: true
+  approvedForRelease?: true
+  releaseSummary?: true
   approvedBy?: true
   approvedAt?: true
   expiresAt?: true
@@ -254,6 +266,8 @@ export type PromotionGroupByOutputType = {
   paused: boolean
   revision: number
   approvedVersion: string | null
+  approvedForRelease: boolean
+  releaseSummary: string | null
   approvedBy: string | null
   approvedAt: Date | null
   expiresAt: Date | null
@@ -297,6 +311,8 @@ export type PromotionWhereInput = {
   paused?: Prisma.BoolFilter<"Promotion"> | boolean
   revision?: Prisma.IntFilter<"Promotion"> | number
   approvedVersion?: Prisma.StringNullableFilter<"Promotion"> | string | null
+  approvedForRelease?: Prisma.BoolFilter<"Promotion"> | boolean
+  releaseSummary?: Prisma.StringNullableFilter<"Promotion"> | string | null
   approvedBy?: Prisma.StringNullableFilter<"Promotion"> | string | null
   approvedAt?: Prisma.DateTimeNullableFilter<"Promotion"> | Date | string | null
   expiresAt?: Prisma.DateTimeNullableFilter<"Promotion"> | Date | string | null
@@ -319,6 +335,8 @@ export type PromotionOrderByWithRelationInput = {
   paused?: Prisma.SortOrder
   revision?: Prisma.SortOrder
   approvedVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedForRelease?: Prisma.SortOrder
+  releaseSummary?: Prisma.SortOrderInput | Prisma.SortOrder
   approvedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -344,6 +362,8 @@ export type PromotionWhereUniqueInput = Prisma.AtLeast<{
   paused?: Prisma.BoolFilter<"Promotion"> | boolean
   revision?: Prisma.IntFilter<"Promotion"> | number
   approvedVersion?: Prisma.StringNullableFilter<"Promotion"> | string | null
+  approvedForRelease?: Prisma.BoolFilter<"Promotion"> | boolean
+  releaseSummary?: Prisma.StringNullableFilter<"Promotion"> | string | null
   approvedBy?: Prisma.StringNullableFilter<"Promotion"> | string | null
   approvedAt?: Prisma.DateTimeNullableFilter<"Promotion"> | Date | string | null
   expiresAt?: Prisma.DateTimeNullableFilter<"Promotion"> | Date | string | null
@@ -366,6 +386,8 @@ export type PromotionOrderByWithAggregationInput = {
   paused?: Prisma.SortOrder
   revision?: Prisma.SortOrder
   approvedVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedForRelease?: Prisma.SortOrder
+  releaseSummary?: Prisma.SortOrderInput | Prisma.SortOrder
   approvedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -394,6 +416,8 @@ export type PromotionScalarWhereWithAggregatesInput = {
   paused?: Prisma.BoolWithAggregatesFilter<"Promotion"> | boolean
   revision?: Prisma.IntWithAggregatesFilter<"Promotion"> | number
   approvedVersion?: Prisma.StringNullableWithAggregatesFilter<"Promotion"> | string | null
+  approvedForRelease?: Prisma.BoolWithAggregatesFilter<"Promotion"> | boolean
+  releaseSummary?: Prisma.StringNullableWithAggregatesFilter<"Promotion"> | string | null
   approvedBy?: Prisma.StringNullableWithAggregatesFilter<"Promotion"> | string | null
   approvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Promotion"> | Date | string | null
   expiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Promotion"> | Date | string | null
@@ -414,6 +438,8 @@ export type PromotionCreateInput = {
   paused?: boolean
   revision?: number
   approvedVersion?: string | null
+  approvedForRelease?: boolean
+  releaseSummary?: string | null
   approvedBy?: string | null
   approvedAt?: Date | string | null
   expiresAt?: Date | string | null
@@ -436,6 +462,8 @@ export type PromotionUncheckedCreateInput = {
   paused?: boolean
   revision?: number
   approvedVersion?: string | null
+  approvedForRelease?: boolean
+  releaseSummary?: string | null
   approvedBy?: string | null
   approvedAt?: Date | string | null
   expiresAt?: Date | string | null
@@ -458,6 +486,8 @@ export type PromotionUpdateInput = {
   paused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   approvedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedForRelease?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  releaseSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -480,6 +510,8 @@ export type PromotionUncheckedUpdateInput = {
   paused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   approvedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedForRelease?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  releaseSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -502,6 +534,8 @@ export type PromotionCreateManyInput = {
   paused?: boolean
   revision?: number
   approvedVersion?: string | null
+  approvedForRelease?: boolean
+  releaseSummary?: string | null
   approvedBy?: string | null
   approvedAt?: Date | string | null
   expiresAt?: Date | string | null
@@ -522,6 +556,8 @@ export type PromotionUpdateManyMutationInput = {
   paused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   approvedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedForRelease?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  releaseSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -542,6 +578,8 @@ export type PromotionUncheckedUpdateManyInput = {
   paused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   approvedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedForRelease?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  releaseSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -562,6 +600,8 @@ export type PromotionCountOrderByAggregateInput = {
   paused?: Prisma.SortOrder
   revision?: Prisma.SortOrder
   approvedVersion?: Prisma.SortOrder
+  approvedForRelease?: Prisma.SortOrder
+  releaseSummary?: Prisma.SortOrder
   approvedBy?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
@@ -585,6 +625,8 @@ export type PromotionMaxOrderByAggregateInput = {
   paused?: Prisma.SortOrder
   revision?: Prisma.SortOrder
   approvedVersion?: Prisma.SortOrder
+  approvedForRelease?: Prisma.SortOrder
+  releaseSummary?: Prisma.SortOrder
   approvedBy?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
@@ -602,6 +644,8 @@ export type PromotionMinOrderByAggregateInput = {
   paused?: Prisma.SortOrder
   revision?: Prisma.SortOrder
   approvedVersion?: Prisma.SortOrder
+  approvedForRelease?: Prisma.SortOrder
+  releaseSummary?: Prisma.SortOrder
   approvedBy?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
@@ -694,6 +738,8 @@ export type PromotionCreateWithoutTargetsInput = {
   paused?: boolean
   revision?: number
   approvedVersion?: string | null
+  approvedForRelease?: boolean
+  releaseSummary?: string | null
   approvedBy?: string | null
   approvedAt?: Date | string | null
   expiresAt?: Date | string | null
@@ -715,6 +761,8 @@ export type PromotionUncheckedCreateWithoutTargetsInput = {
   paused?: boolean
   revision?: number
   approvedVersion?: string | null
+  approvedForRelease?: boolean
+  releaseSummary?: string | null
   approvedBy?: string | null
   approvedAt?: Date | string | null
   expiresAt?: Date | string | null
@@ -752,6 +800,8 @@ export type PromotionUpdateWithoutTargetsInput = {
   paused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   approvedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedForRelease?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  releaseSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -773,6 +823,8 @@ export type PromotionUncheckedUpdateWithoutTargetsInput = {
   paused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   approvedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedForRelease?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  releaseSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -794,6 +846,8 @@ export type PromotionCreateWithoutEventsInput = {
   paused?: boolean
   revision?: number
   approvedVersion?: string | null
+  approvedForRelease?: boolean
+  releaseSummary?: string | null
   approvedBy?: string | null
   approvedAt?: Date | string | null
   expiresAt?: Date | string | null
@@ -815,6 +869,8 @@ export type PromotionUncheckedCreateWithoutEventsInput = {
   paused?: boolean
   revision?: number
   approvedVersion?: string | null
+  approvedForRelease?: boolean
+  releaseSummary?: string | null
   approvedBy?: string | null
   approvedAt?: Date | string | null
   expiresAt?: Date | string | null
@@ -852,6 +908,8 @@ export type PromotionUpdateWithoutEventsInput = {
   paused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   approvedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedForRelease?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  releaseSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -873,6 +931,8 @@ export type PromotionUncheckedUpdateWithoutEventsInput = {
   paused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   approvedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedForRelease?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  releaseSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -934,6 +994,8 @@ export type PromotionSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   paused?: boolean
   revision?: boolean
   approvedVersion?: boolean
+  approvedForRelease?: boolean
+  releaseSummary?: boolean
   approvedBy?: boolean
   approvedAt?: boolean
   expiresAt?: boolean
@@ -957,6 +1019,8 @@ export type PromotionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   paused?: boolean
   revision?: boolean
   approvedVersion?: boolean
+  approvedForRelease?: boolean
+  releaseSummary?: boolean
   approvedBy?: boolean
   approvedAt?: boolean
   expiresAt?: boolean
@@ -977,6 +1041,8 @@ export type PromotionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   paused?: boolean
   revision?: boolean
   approvedVersion?: boolean
+  approvedForRelease?: boolean
+  releaseSummary?: boolean
   approvedBy?: boolean
   approvedAt?: boolean
   expiresAt?: boolean
@@ -997,6 +1063,8 @@ export type PromotionSelectScalar = {
   paused?: boolean
   revision?: boolean
   approvedVersion?: boolean
+  approvedForRelease?: boolean
+  releaseSummary?: boolean
   approvedBy?: boolean
   approvedAt?: boolean
   expiresAt?: boolean
@@ -1006,7 +1074,7 @@ export type PromotionSelectScalar = {
   usefulArea?: boolean
 }
 
-export type PromotionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"propertyId" | "code" | "initialNote" | "initialSlug" | "initialVersion" | "hiddenPhotos" | "selectedPhotos" | "paused" | "revision" | "approvedVersion" | "approvedBy" | "approvedAt" | "expiresAt" | "channels" | "cep" | "financing" | "usefulArea", ExtArgs["result"]["promotion"]>
+export type PromotionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"propertyId" | "code" | "initialNote" | "initialSlug" | "initialVersion" | "hiddenPhotos" | "selectedPhotos" | "paused" | "revision" | "approvedVersion" | "approvedForRelease" | "releaseSummary" | "approvedBy" | "approvedAt" | "expiresAt" | "channels" | "cep" | "financing" | "usefulArea", ExtArgs["result"]["promotion"]>
 export type PromotionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   targets?: boolean | Prisma.Promotion$targetsArgs<ExtArgs>
   events?: boolean | Prisma.Promotion$eventsArgs<ExtArgs>
@@ -1032,6 +1100,8 @@ export type $PromotionPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     paused: boolean
     revision: number
     approvedVersion: string | null
+    approvedForRelease: boolean
+    releaseSummary: string | null
     approvedBy: string | null
     approvedAt: Date | null
     expiresAt: Date | null
@@ -1474,6 +1544,8 @@ export interface PromotionFieldRefs {
   readonly paused: Prisma.FieldRef<"Promotion", 'Boolean'>
   readonly revision: Prisma.FieldRef<"Promotion", 'Int'>
   readonly approvedVersion: Prisma.FieldRef<"Promotion", 'String'>
+  readonly approvedForRelease: Prisma.FieldRef<"Promotion", 'Boolean'>
+  readonly releaseSummary: Prisma.FieldRef<"Promotion", 'String'>
   readonly approvedBy: Prisma.FieldRef<"Promotion", 'String'>
   readonly approvedAt: Prisma.FieldRef<"Promotion", 'DateTime'>
   readonly expiresAt: Prisma.FieldRef<"Promotion", 'DateTime'>

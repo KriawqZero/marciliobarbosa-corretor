@@ -1294,6 +1294,7 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 
 export const PropertyScalarFieldEnum = {
   siteVisible: 'siteVisible',
+  hideArea: 'hideArea',
   id: 'id',
   slug: 'slug',
   title: 'title',
@@ -1326,6 +1327,7 @@ export type PropertyScalarFieldEnum = (typeof PropertyScalarFieldEnum)[keyof typ
 
 
 export const PropertyImageScalarFieldEnum = {
+  hidden: 'hidden',
   id: 'id',
   sortOrder: 'sortOrder',
   src: 'src',
@@ -1420,6 +1422,8 @@ export const PromotionScalarFieldEnum = {
   paused: 'paused',
   revision: 'revision',
   approvedVersion: 'approvedVersion',
+  approvedForRelease: 'approvedForRelease',
+  releaseSummary: 'releaseSummary',
   approvedBy: 'approvedBy',
   approvedAt: 'approvedAt',
   expiresAt: 'expiresAt',
@@ -1436,6 +1440,7 @@ export const PromotionTargetScalarFieldEnum = {
   propertyId: 'propertyId',
   channel: 'channel',
   simulatedVersion: 'simulatedVersion',
+  publishedVersion: 'publishedVersion',
   externalUrl: 'externalUrl',
   updatedAt: 'updatedAt'
 } as const

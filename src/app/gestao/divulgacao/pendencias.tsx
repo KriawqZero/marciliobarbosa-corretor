@@ -16,15 +16,16 @@ type Tarefa = { action: 'validade', item: Listing } | {
   action: 'retirar' | 'atualizar' | 'incluir'
   channel: Channel
   externalUrl: string | null
+  published: boolean
   item: Listing | Preview['removals'][number]
 }
 
 export function tarefas({ items, removals }: Preview) {
   const queue: Tarefa[] = removals.map(item => ({ ...item, action: 'retirar', item }))
   for (const item of items) {
-    for (const { channel, action, externalUrl } of item.tasks) {
+    for (const { channel, action, externalUrl, published } of item.tasks) {
       if (portal(channel) || action === 'manter') continue
-      queue.push({ channel, action, externalUrl, item })
+      queue.push({ channel, action, externalUrl, published, item })
     }
     if (item.reminder || item.state === 'expirado') queue.push({ action: 'validade', item })
   }
@@ -35,6 +36,7 @@ export function tarefas({ items, removals }: Preview) {
 type Props = {
   queue: Tarefa[]
   items: Listing[]
+  corretor: boolean
   abrir: (item: Listing) => void
   salvar: Salvar
 }
@@ -52,14 +54,14 @@ function Pauta({ items, abrir }: Pick<Props, 'items' | 'abrir'>) {
   const vistos = new Set(items.filter(item => item.history.some(event =>
     registros.includes(event.label) && segundaDaSemana(event.createdAt) === semana
   )).map(item => item.id))
-  const sugestoes = items.filter(item => item.state === 'aprovado' && item.siteVisible && !vistos.has(item.id) &&
+  const sugestoes = items.filter(item => item.state === 'aprovado' && !item.approvedForRelease && item.siteVisible && !vistos.has(item.id) &&
     item.tasks.some(task => task.channel === 'facebook' && ['incluir', 'atualizar'].includes(task.action)))
     .sort((a, b) => (b.approvedAt ?? '').localeCompare(a.approvedAt ?? ''))
     .slice(0, Math.max(0, 3 - vistos.size))
   if (!sugestoes.length && !vistos.size) return null
   return (
     <section className={painel}>
-      <h3 className={titulo}>Pauta da semana · Página do Facebook</h3>
+      <h3 className={titulo}>Simulação da semana · Página do Facebook</h3>
       <p className="mt-1 text-slate-600">Até três imóveis de segunda a domingo (MS), sem agendamento. Imóveis já simulados na semana · {vistos.size}</p>
       {sugestoes.map(item => (
         <div key={item.id} className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-cinza-200 pt-3">
@@ -74,15 +76,20 @@ function Pauta({ items, abrir }: Pick<Props, 'items' | 'abrir'>) {
   )
 }
 
-export function Pendencias({ queue, items, abrir, salvar }: Props) {
+export function Pendencias({ queue, items, corretor, abrir, salvar }: Props) {
   const [filtro, setFiltro] = useState('')
   const visible = queue.filter(task => !filtro || task.action === filtro)
 
-  function simular(task: Tarefa) {
+  function registrar(task: Tarefa) {
     if (task.action === 'validade') return
     const { item, channel, action, externalUrl } = task
-    if (action === 'retirar' && externalUrl &&
-      !window.confirm('A baixa simulada desvincula a referência guardada. Confira a retirada no canal antes de continuar. Confirmar baixa?')) return
+    if (action === 'retirar' && (task.published || externalUrl)) {
+      if (!corretor || !window.confirm(`Conferiu que o imóvel ${item.code} saiu da divulgação neste canal? O registro de baixa não altera publicações.`)) return
+      const ficha = 'version' in item ? identidade(item) : { id: item.id, revision: item.revision }
+      void salvar({ action: 'confirmarBaixa', ...ficha, channel, externalUrl, checked: true },
+        `Baixa de ${item.code} registrada após conferência.`)
+      return
+    }
     const payload = 'version' in item
       ? { action: 'simular', ...identidade(item), channel, expected: action }
       : { action: 'baixa', id: item.id, channel }
@@ -109,6 +116,8 @@ export function Pendencias({ queue, items, abrir, salvar }: Props) {
         {visible.map(task => {
           const { item, action } = task
           const current = 'version' in item ? item : null
+          const real = task.action !== 'validade' && (task.published || (action === 'retirar' && !!task.externalUrl) ||
+            (task.channel === 'facebook' && current?.approvedForRelease && current.selected.includes('facebook')))
           return (
             <article key={item.id + (task.action === 'validade' ? 'validade' : task.channel)}
               className="flex flex-wrap items-center justify-between gap-3 p-4">
@@ -122,11 +131,16 @@ export function Pendencias({ queue, items, abrir, salvar }: Props) {
                 {action === 'validade' && current?.expiresAt && <p>Validade até {horario(current.expiresAt)} (MS)</p>}
                 {task.action !== 'validade' && task.externalUrl &&
                   <p className="mt-2 break-all text-xs text-slate-600">Referência guardada · {task.externalUrl}</p>}
+                {real && <p className="mt-1 text-xs text-slate-700">{action === 'retirar'
+                  ? 'O corretor deve conferir a retirada no canal antes de registrar a baixa.'
+                  : 'O corretor pode registrar o link da publicação em Materiais.'}</p>}
               </div>
               <div className="flex flex-wrap gap-2">
                 {current && <button className={botao} onClick={() => abrir(current)}>Abrir ficha</button>}
-                {action !== 'validade' && (
-                  <button className={botao} onClick={() => simular(task)}>
+                {real && action === 'retirar' && corretor &&
+                  <button className={botao} onClick={() => registrar(task)}>Confirmar baixa conferida</button>}
+                {action !== 'validade' && !real && (
+                  <button className={botao} onClick={() => registrar(task)}>
                     {action === 'retirar' ? 'Simular baixa' : action === 'incluir' ? 'Simular inclusão' : 'Simular atualização'}
                   </button>
                 )}

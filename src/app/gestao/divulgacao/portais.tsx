@@ -69,7 +69,7 @@ export function Portais({ feeds, salvar }: { feeds: Preview['feeds'], salvar: Sa
         <h2 className={titulo}>Simulação de cargas completas</h2>
         <p className="mt-1 text-slate-600">
           Confira as diferenças em relação à última simulação de cada portal. Só entram os imóveis aprovados para esse canal e sem bloqueios.
-          O XML é privado e nenhum parceiro recebe o arquivo.
+          Os arquivos desta tela são prévias. A integração do CRECI usa uma URL separada e só inclui fichas com liberação real.
         </p>
       </div>
       {portals.map(destino => {

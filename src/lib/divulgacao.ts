@@ -34,6 +34,8 @@ export type Kit = {
 export type Condition = 'revisar' | 'bloqueado' | 'aprovado' | 'expirado' | 'pausado' | 'indisponivel'
 export type Change = 'incluir' | 'atualizar' | 'retirar' | 'manter'
 export type Listing = Kit & {
+  approvedForRelease: boolean
+  releaseSummary: string | null
   photoOptions: string[]
   status: string
   state: Condition
@@ -46,13 +48,13 @@ export type Listing = Kit & {
   reminder: boolean
   revision: number
   portalIssues: Record<Portal,string[]>
-  tasks: { channel: Channel, action: Change, externalUrl: string | null }[]
+  tasks: { channel: Channel, action: Change, externalUrl: string | null, published: boolean }[]
   history: { label: string, createdAt: string }[]
 }
 export type Preview = {
   role: string
   items: Listing[]
-  removals: {id:string,code:string,channel:Channel,externalUrl:string|null}[]
+  removals: {id:string,code:string,channel:Channel,externalUrl:string|null,published:boolean,revision:number}[]
   feeds: Record<Portal, {codes:string[],added:string[],removed:string[],changed:string[],blocked:string[],stamp:string}>
 }
 

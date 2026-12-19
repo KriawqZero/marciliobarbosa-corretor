@@ -105,10 +105,12 @@ export function PropertyCard({ property, source, priority = false }: PropertyCar
               <span className="text-xs font-medium">{property.bathrooms} ban</span>
             </div>
           )}
-          <div className="flex items-center gap-1">
-            <AreaIcon />
-            <span className="text-xs font-medium">{formatArea(property.totalArea)}</span>
-          </div>
+          {property.totalArea > 1 && (
+            <div className="flex items-center gap-1">
+              <AreaIcon />
+              <span className="text-xs font-medium">{formatArea(property.totalArea)}</span>
+            </div>
+          )}
 
           {/* `<time>` legível por máquina: alimenta o `datePosted` da página do
               imóvel e dá ao buscador um sinal de quão fresco é o anúncio. */}

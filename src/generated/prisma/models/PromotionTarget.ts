@@ -28,6 +28,7 @@ export type PromotionTargetMinAggregateOutputType = {
   propertyId: string | null
   channel: string | null
   simulatedVersion: string | null
+  publishedVersion: string | null
   externalUrl: string | null
   updatedAt: Date | null
 }
@@ -36,6 +37,7 @@ export type PromotionTargetMaxAggregateOutputType = {
   propertyId: string | null
   channel: string | null
   simulatedVersion: string | null
+  publishedVersion: string | null
   externalUrl: string | null
   updatedAt: Date | null
 }
@@ -44,6 +46,7 @@ export type PromotionTargetCountAggregateOutputType = {
   propertyId: number
   channel: number
   simulatedVersion: number
+  publishedVersion: number
   externalUrl: number
   updatedAt: number
   _all: number
@@ -54,6 +57,7 @@ export type PromotionTargetMinAggregateInputType = {
   propertyId?: true
   channel?: true
   simulatedVersion?: true
+  publishedVersion?: true
   externalUrl?: true
   updatedAt?: true
 }
@@ -62,6 +66,7 @@ export type PromotionTargetMaxAggregateInputType = {
   propertyId?: true
   channel?: true
   simulatedVersion?: true
+  publishedVersion?: true
   externalUrl?: true
   updatedAt?: true
 }
@@ -70,6 +75,7 @@ export type PromotionTargetCountAggregateInputType = {
   propertyId?: true
   channel?: true
   simulatedVersion?: true
+  publishedVersion?: true
   externalUrl?: true
   updatedAt?: true
   _all?: true
@@ -151,6 +157,7 @@ export type PromotionTargetGroupByOutputType = {
   propertyId: string
   channel: string
   simulatedVersion: string | null
+  publishedVersion: string | null
   externalUrl: string | null
   updatedAt: Date
   _count: PromotionTargetCountAggregateOutputType | null
@@ -180,6 +187,7 @@ export type PromotionTargetWhereInput = {
   propertyId?: Prisma.StringFilter<"PromotionTarget"> | string
   channel?: Prisma.StringFilter<"PromotionTarget"> | string
   simulatedVersion?: Prisma.StringNullableFilter<"PromotionTarget"> | string | null
+  publishedVersion?: Prisma.StringNullableFilter<"PromotionTarget"> | string | null
   externalUrl?: Prisma.StringNullableFilter<"PromotionTarget"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"PromotionTarget"> | Date | string
   promotion?: Prisma.XOR<Prisma.PromotionScalarRelationFilter, Prisma.PromotionWhereInput>
@@ -189,6 +197,7 @@ export type PromotionTargetOrderByWithRelationInput = {
   propertyId?: Prisma.SortOrder
   channel?: Prisma.SortOrder
   simulatedVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  publishedVersion?: Prisma.SortOrderInput | Prisma.SortOrder
   externalUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   promotion?: Prisma.PromotionOrderByWithRelationInput
@@ -202,6 +211,7 @@ export type PromotionTargetWhereUniqueInput = Prisma.AtLeast<{
   propertyId?: Prisma.StringFilter<"PromotionTarget"> | string
   channel?: Prisma.StringFilter<"PromotionTarget"> | string
   simulatedVersion?: Prisma.StringNullableFilter<"PromotionTarget"> | string | null
+  publishedVersion?: Prisma.StringNullableFilter<"PromotionTarget"> | string | null
   externalUrl?: Prisma.StringNullableFilter<"PromotionTarget"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"PromotionTarget"> | Date | string
   promotion?: Prisma.XOR<Prisma.PromotionScalarRelationFilter, Prisma.PromotionWhereInput>
@@ -211,6 +221,7 @@ export type PromotionTargetOrderByWithAggregationInput = {
   propertyId?: Prisma.SortOrder
   channel?: Prisma.SortOrder
   simulatedVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  publishedVersion?: Prisma.SortOrderInput | Prisma.SortOrder
   externalUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PromotionTargetCountOrderByAggregateInput
@@ -225,6 +236,7 @@ export type PromotionTargetScalarWhereWithAggregatesInput = {
   propertyId?: Prisma.StringWithAggregatesFilter<"PromotionTarget"> | string
   channel?: Prisma.StringWithAggregatesFilter<"PromotionTarget"> | string
   simulatedVersion?: Prisma.StringNullableWithAggregatesFilter<"PromotionTarget"> | string | null
+  publishedVersion?: Prisma.StringNullableWithAggregatesFilter<"PromotionTarget"> | string | null
   externalUrl?: Prisma.StringNullableWithAggregatesFilter<"PromotionTarget"> | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PromotionTarget"> | Date | string
 }
@@ -232,6 +244,7 @@ export type PromotionTargetScalarWhereWithAggregatesInput = {
 export type PromotionTargetCreateInput = {
   channel: string
   simulatedVersion?: string | null
+  publishedVersion?: string | null
   externalUrl?: string | null
   updatedAt?: Date | string
   promotion: Prisma.PromotionCreateNestedOneWithoutTargetsInput
@@ -241,6 +254,7 @@ export type PromotionTargetUncheckedCreateInput = {
   propertyId: string
   channel: string
   simulatedVersion?: string | null
+  publishedVersion?: string | null
   externalUrl?: string | null
   updatedAt?: Date | string
 }
@@ -248,6 +262,7 @@ export type PromotionTargetUncheckedCreateInput = {
 export type PromotionTargetUpdateInput = {
   channel?: Prisma.StringFieldUpdateOperationsInput | string
   simulatedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   promotion?: Prisma.PromotionUpdateOneRequiredWithoutTargetsNestedInput
@@ -257,6 +272,7 @@ export type PromotionTargetUncheckedUpdateInput = {
   propertyId?: Prisma.StringFieldUpdateOperationsInput | string
   channel?: Prisma.StringFieldUpdateOperationsInput | string
   simulatedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -265,6 +281,7 @@ export type PromotionTargetCreateManyInput = {
   propertyId: string
   channel: string
   simulatedVersion?: string | null
+  publishedVersion?: string | null
   externalUrl?: string | null
   updatedAt?: Date | string
 }
@@ -272,6 +289,7 @@ export type PromotionTargetCreateManyInput = {
 export type PromotionTargetUpdateManyMutationInput = {
   channel?: Prisma.StringFieldUpdateOperationsInput | string
   simulatedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -280,6 +298,7 @@ export type PromotionTargetUncheckedUpdateManyInput = {
   propertyId?: Prisma.StringFieldUpdateOperationsInput | string
   channel?: Prisma.StringFieldUpdateOperationsInput | string
   simulatedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -303,6 +322,7 @@ export type PromotionTargetCountOrderByAggregateInput = {
   propertyId?: Prisma.SortOrder
   channel?: Prisma.SortOrder
   simulatedVersion?: Prisma.SortOrder
+  publishedVersion?: Prisma.SortOrder
   externalUrl?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -311,6 +331,7 @@ export type PromotionTargetMaxOrderByAggregateInput = {
   propertyId?: Prisma.SortOrder
   channel?: Prisma.SortOrder
   simulatedVersion?: Prisma.SortOrder
+  publishedVersion?: Prisma.SortOrder
   externalUrl?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -319,6 +340,7 @@ export type PromotionTargetMinOrderByAggregateInput = {
   propertyId?: Prisma.SortOrder
   channel?: Prisma.SortOrder
   simulatedVersion?: Prisma.SortOrder
+  publishedVersion?: Prisma.SortOrder
   externalUrl?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -368,6 +390,7 @@ export type PromotionTargetUncheckedUpdateManyWithoutPromotionNestedInput = {
 export type PromotionTargetCreateWithoutPromotionInput = {
   channel: string
   simulatedVersion?: string | null
+  publishedVersion?: string | null
   externalUrl?: string | null
   updatedAt?: Date | string
 }
@@ -375,6 +398,7 @@ export type PromotionTargetCreateWithoutPromotionInput = {
 export type PromotionTargetUncheckedCreateWithoutPromotionInput = {
   channel: string
   simulatedVersion?: string | null
+  publishedVersion?: string | null
   externalUrl?: string | null
   updatedAt?: Date | string
 }
@@ -412,6 +436,7 @@ export type PromotionTargetScalarWhereInput = {
   propertyId?: Prisma.StringFilter<"PromotionTarget"> | string
   channel?: Prisma.StringFilter<"PromotionTarget"> | string
   simulatedVersion?: Prisma.StringNullableFilter<"PromotionTarget"> | string | null
+  publishedVersion?: Prisma.StringNullableFilter<"PromotionTarget"> | string | null
   externalUrl?: Prisma.StringNullableFilter<"PromotionTarget"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"PromotionTarget"> | Date | string
 }
@@ -419,6 +444,7 @@ export type PromotionTargetScalarWhereInput = {
 export type PromotionTargetCreateManyPromotionInput = {
   channel: string
   simulatedVersion?: string | null
+  publishedVersion?: string | null
   externalUrl?: string | null
   updatedAt?: Date | string
 }
@@ -426,6 +452,7 @@ export type PromotionTargetCreateManyPromotionInput = {
 export type PromotionTargetUpdateWithoutPromotionInput = {
   channel?: Prisma.StringFieldUpdateOperationsInput | string
   simulatedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -433,6 +460,7 @@ export type PromotionTargetUpdateWithoutPromotionInput = {
 export type PromotionTargetUncheckedUpdateWithoutPromotionInput = {
   channel?: Prisma.StringFieldUpdateOperationsInput | string
   simulatedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -440,6 +468,7 @@ export type PromotionTargetUncheckedUpdateWithoutPromotionInput = {
 export type PromotionTargetUncheckedUpdateManyWithoutPromotionInput = {
   channel?: Prisma.StringFieldUpdateOperationsInput | string
   simulatedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -450,6 +479,7 @@ export type PromotionTargetSelect<ExtArgs extends runtime.Types.Extensions.Inter
   propertyId?: boolean
   channel?: boolean
   simulatedVersion?: boolean
+  publishedVersion?: boolean
   externalUrl?: boolean
   updatedAt?: boolean
   promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
@@ -459,6 +489,7 @@ export type PromotionTargetSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   propertyId?: boolean
   channel?: boolean
   simulatedVersion?: boolean
+  publishedVersion?: boolean
   externalUrl?: boolean
   updatedAt?: boolean
   promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
@@ -468,6 +499,7 @@ export type PromotionTargetSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   propertyId?: boolean
   channel?: boolean
   simulatedVersion?: boolean
+  publishedVersion?: boolean
   externalUrl?: boolean
   updatedAt?: boolean
   promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
@@ -477,11 +509,12 @@ export type PromotionTargetSelectScalar = {
   propertyId?: boolean
   channel?: boolean
   simulatedVersion?: boolean
+  publishedVersion?: boolean
   externalUrl?: boolean
   updatedAt?: boolean
 }
 
-export type PromotionTargetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"propertyId" | "channel" | "simulatedVersion" | "externalUrl" | "updatedAt", ExtArgs["result"]["promotionTarget"]>
+export type PromotionTargetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"propertyId" | "channel" | "simulatedVersion" | "publishedVersion" | "externalUrl" | "updatedAt", ExtArgs["result"]["promotionTarget"]>
 export type PromotionTargetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
 }
@@ -501,6 +534,7 @@ export type $PromotionTargetPayload<ExtArgs extends runtime.Types.Extensions.Int
     propertyId: string
     channel: string
     simulatedVersion: string | null
+    publishedVersion: string | null
     externalUrl: string | null
     updatedAt: Date
   }, ExtArgs["result"]["promotionTarget"]>
@@ -930,6 +964,7 @@ export interface PromotionTargetFieldRefs {
   readonly propertyId: Prisma.FieldRef<"PromotionTarget", 'String'>
   readonly channel: Prisma.FieldRef<"PromotionTarget", 'String'>
   readonly simulatedVersion: Prisma.FieldRef<"PromotionTarget", 'String'>
+  readonly publishedVersion: Prisma.FieldRef<"PromotionTarget", 'String'>
   readonly externalUrl: Prisma.FieldRef<"PromotionTarget", 'String'>
   readonly updatedAt: Prisma.FieldRef<"PromotionTarget", 'DateTime'>
 }

@@ -1,15 +1,48 @@
-import { BROKER_CRECI, BROKER_EMAIL, BROKER_NAME, BROKER_PHONE_DISPLAY, CITIES, SITE_NAME } from '@/lib/constants'
+import { BROKER_CRECI, BROKER_EMAIL, BROKER_NAME, BROKER_PHONE_DISPLAY, BROKER_SIGNATURE, CITIES, SITE_NAME } from '@/lib/constants'
 import type { Kit, Portal } from '@/lib/divulgacao'
 import { isRealNeighborhood } from '@/lib/format'
 
-// Somente prévias privadas. Regras, limitações e fontes em docs/FORMATOS-PORTAIS.md.
-const categories = {
-  apartamento: { creci: 'M-1', vr: 'Residential / Apartment' },
-  casa: { creci: 'M-2', vr: 'Residential / Home' },
-  terreno: { creci: 'M-4', vr: 'Residential / Land Lot' },
+// Regras, limitações e tabelas oficiais em docs/FORMATOS-PORTAIS.md.
+const vrCategories = {
+  apartamento: 'Residential / Apartment',
+  casa: 'Residential / Home',
+  terreno: 'Residential / Land Lot',
   rural: null,
   comercial: null,
-} satisfies Record<Kit['type'], { creci: string, vr: string } | null>
+} satisfies Record<Kit['type'], string | null>
+
+const ruralTypes = new Map([
+  ['fazenda', 'M-5-T-1'], ['chacara', 'M-5-T-2'], ['haras', 'M-5-T-3'],
+  ['rancho', 'M-5-T-4'], ['sitio', 'M-5-T-5'], ['terreno rural', 'M-5-T-6'],
+])
+const commercialTypes = new Map([
+  ['barracao comercial', 'M-3-T-1'], ['galpao comercial', 'M-3-T-6'],
+  ['predio comercial', 'M-3-T-11'], ['sala comercial', 'M-3-T-15'],
+  ['salao comercial', 'M-3-T-16'],
+])
+
+// Só classificar o bem anunciado. Uma referência a um prédio nas proximidades
+// ou à venda de um negócio não identifica o tipo do imóvel à venda.
+function creciSubtype({ type, title }: Kit) {
+  const name = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
+    .replace(/^(?:vende-se|aluga-se|venda de|locacao de)\s+/, '').replace(/\s+/g, ' ')
+  if (type === 'apartamento') return 'M-1-T-1'
+  if (type === 'terreno') return 'M-4-T-1'
+  if (type === 'casa') {
+    if (/^sobrado\b/.test(name) && !/\b(ou|casa|apartamento|comercial)\b/.test(name)) return 'M-2-T-2'
+    return /\bsobrado\b/.test(name) ? null : 'M-2-T-1'
+  }
+  if ((type !== 'rural' && type !== 'comercial') || /\bou\b/.test(name)) return null
+  const choices = type === 'rural' ? ruralTypes : commercialTypes
+  const matches = [...ruralTypes.keys(), ...commercialTypes.keys()].filter(term => new RegExp('\\b' + term + '\\b').test(name))
+  return matches.length === 1 && name.startsWith(matches[0]) ? choices.get(matches[0]) : null
+}
+
+function creciCaption(kit: Kit) {
+  const text = kit.captions.creci.trim()
+  if (!text || text.endsWith(BROKER_SIGNATURE)) return text
+  return text + '\n' + BROKER_SIGNATURE
+}
 
 function xml(value: string): string {
   return value.trim().replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -40,7 +73,7 @@ function photosFor(portal: Portal, photos: string[]): string[] {
 export function portalIssues(portal: Portal, kit: Kit): string[] {
   const issues: string[] = []
   const { code, cep, city, neighborhood, price, type, bedrooms, bathrooms, parkingSpaces } = kit
-  const caption = kit.captions[portal].trim()
+  const caption = portal === 'creci' ? creciCaption(kit) : kit.captions[portal].trim()
   const photos = photosFor(portal, kit.photos)
   if ([code, city, neighborhood, caption, kit.title, kit.links[portal]].some(invalidXml)) {
     issues.push('Remova os caracteres inválidos para XML.')
@@ -50,7 +83,9 @@ export function portalIssues(portal: Portal, kit: Kit): string[] {
     issues.push('Informe o CEP real do imóvel com 8 dígitos.')
   }
   if (!CITIES.some(name => name === city) || !isRealNeighborhood(neighborhood)) issues.push('Confira a cidade e o bairro.')
-  if (!categories[type]) issues.push(`O tipo ${type} exige um subtipo confirmado para o portal.`)
+  if (!(portal === 'creci' ? creciSubtype(kit) : vrCategories[type])) {
+    issues.push(`O tipo ${type} exige um subtipo confirmado para o portal.`)
+  }
   if (!Number.isFinite(price) || price <= 0) issues.push('Informe um preço válido.')
   if ([bedrooms, bathrooms, parkingSpaces].some(value => value != null && (!Number.isSafeInteger(value) || value < 0))) {
     issues.push('Confira as quantidades de quartos, banheiros e vagas.')
@@ -84,7 +119,9 @@ function count(tag: string, value: number | null): string {
 }
 
 function creciProperty(kit: Kit): string {
-  const category = categories[kit.type]!
+  const subtype = creciSubtype(kit)
+  if (!subtype) throw new Error('Subtipo do CRECI não confirmado.')
+  const category = subtype.split('-T-')[0]
   const sale = kit.purpose === 'venda'
   const price = kit.price.toFixed(2)
   const composition = count('vagancy', kit.parkingSpaces) + count('bathroom', kit.bathrooms) + count('bedroom', kit.bedrooms)
@@ -95,10 +132,10 @@ function creciProperty(kit: Kit): string {
     ${kit.totalArea > 0 && Number.isFinite(kit.totalArea) ? `<total_area>${kit.totalArea.toFixed(2)}</total_area>` : ''}
     ${kit.usefulArea && kit.usefulArea > 0 && Number.isFinite(kit.usefulArea) ? `<useful_area>${kit.usefulArea.toFixed(2)}</useful_area>` : ''}
     ${kit.financing === 'desconhecido' ? '' : `<financing>${kit.financing === 'sim' ? 1 : 0}</financing>`}
-    <obs>${cdata(kit.captions.creci)}</obs>
+    <obs>${cdata(creciCaption(kit))}</obs>
     <reference_code>${xml(kit.code)}</reference_code>
-    <master_type>${category.creci}</master_type>
-    <type>${category.creci}-T-1</type>
+    <master_type>${category}</master_type>
+    <type>${subtype}</type>
     <purpose>
       <season_available>0</season_available>
       ${sale ? '' : `<rent_price>${price}</rent_price>`}<rent_available>${sale ? 0 : 1}</rent_available>
@@ -117,7 +154,7 @@ function creciProperty(kit: Kit): string {
 }
 
 function vrListing(portal: 'buskaza' | 'zap', kit: Kit): string {
-  const category = categories[kit.type]!
+  const category = vrCategories[kit.type]!
   const sale = kit.purpose === 'venda'
   const photos = photosFor(portal, kit.photos).map((photo, i) =>
     `<Item medium="image"${i === 0 ? ' primary="true"' : ''}>${xml(photo)}</Item>`)
@@ -130,7 +167,7 @@ function vrListing(portal: 'buskaza' | 'zap', kit: Kit): string {
   <Media>${photos.join('\n')}</Media>
   <Details>
     <UsageType>Residential</UsageType>
-    <PropertyType>${category.vr}</PropertyType>
+    <PropertyType>${category}</PropertyType>
     <Description>${cdata(kit.captions[portal])}</Description>
     ${sale ? `<ListPrice currency="BRL">${kit.price}</ListPrice>` : `<RentalPrice currency="BRL" period="Monthly">${kit.price}</RentalPrice>`}
     ${Number.isSafeInteger(kit.totalArea) && kit.totalArea > 0 ? `<LotArea unit="square metres">${kit.totalArea}</LotArea>` : ''}
@@ -148,17 +185,26 @@ function vrListing(portal: 'buskaza' | 'zap', kit: Kit): string {
 </Listing>`
 }
 
-export function portalXml(portal: Portal, kits: Kit[]): string {
+// A entrega confere autorização e vigência. A inscrição do titular precisa
+// ser confirmada pelo responsável antes de configurar o acesso do portal.
+export function portalXml(portal: Portal, kits: Kit[], options?: { live: boolean }): string {
+  const live = options?.live === true
+  if (live && portal !== 'creci') throw new Error('Somente o CRECI aceita uma carga real.')
+  if (live && kits.some(kit => !kit.siteVisible)) throw new Error('A carga contém uma ficha privada.')
+  if (live && kits.some(kit => photosFor('creci', kit.photos).length !== kit.photos.length)) {
+    throw new Error('Há fotos inválidas ou repetidas na carga do CRECI.')
+  }
   // Nunca descartar imóveis silenciosamente. Uma ausência no arquivo pode significar retirada.
   if (!kits.length || new Set(kits.map(kit => kit.code)).size !== kits.length || kits.some(kit => portalIssues(portal, kit).length)) {
-    throw new Error('A prévia exige uma seleção válida, sem pendências ou referências repetidas.')
+    throw new Error('O XML exige uma seleção válida, sem pendências ou referências repetidas.')
   }
-  const declaration = '<?xml version="1.0" encoding="UTF-8"?>\n<!-- PRÉVIA PRIVADA. NÃO IMPORTAR. -->'
+  const declaration = '<?xml version="1.0" encoding="UTF-8"?>' + (live ? '' : '\n<!-- PRÉVIA PRIVADA. NÃO IMPORTAR. -->')
   if (portal === 'creci') {
-    return `${declaration}
-<!-- Conferir a inscrição de pessoa física antes de qualquer uso externo. -->
+    const registration = BROKER_CRECI.replace(/\D/g, '')
+    if (!registration || /-J\b/i.test(BROKER_CRECI)) throw new Error('Confira a inscrição da pessoa física.')
+    return `${declaration}${live ? '' : '\n<!-- Conferir a inscrição de pessoa física antes de qualquer uso externo. -->'}
 <publish xmlns="http://tempuri.org/XMLSchema1.xsd">
-  <client_info><creci>${BROKER_CRECI.replace(/\D/g, '')}-F</creci></client_info>
+  <client_info><creci>${registration}-F</creci></client_info>
   <properties>${kits.map(creciProperty).join('\n')}</properties>
 </publish>`
   }

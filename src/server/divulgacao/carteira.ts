@@ -1,6 +1,6 @@
 import 'server-only'
 import type { Prisma } from '@/generated/prisma/client'
-import { BROKER_CRECI, BROKER_NAME, BROKER_PHONE_DISPLAY } from '@/lib/constants'
+import { BROKER_SIGNATURE, BROKER_PHONE_DISPLAY } from '@/lib/constants'
 import { SITE_URL } from '@/lib/metadata'
 import { channels, portals, propertyLabel, type Channel, type Kit, type Listing, type Portal, type Preview } from '@/lib/divulgacao'
 import { formatPrice, isRealNeighborhood } from '@/lib/format'
@@ -23,12 +23,15 @@ function mapKeys<K extends string, T>(keys: readonly K[], value: (k: K) => T) {
 export const day = 86_400_000
 
 function candidates(p: Property, hidden: string[]) {
+  const excluded = new Set([...hidden, ...p.images.filter(i => i.hidden).map(i => i.src)])
   return [...new Set([p.coverImageUrl, ...p.images.map(i => i.src)])]
-    .filter(src => finalPhoto(src, p.id) && !hidden.includes(src))
+    .filter(src => finalPhoto(src, p.id) && !excluded.has(src))
 }
 
 function materials(p: Property, code: string, approval?: Promotion): Kit & { photoOptions: string[] } {
-  const { id, title, neighborhood, type, purpose, price, totalArea, builtArea, bedrooms, bathrooms, parkingSpaces, siteVisible } = p
+  const { id, title, neighborhood, type, purpose, price, bedrooms, bathrooms, parkingSpaces, siteVisible } = p
+  const builtArea = p.hideArea ? null : p.builtArea
+  const totalArea = p.hideArea ? 0 : p.totalArea
   const city = p.city === 'corumba' ? 'Corumbá' : 'Ladário'
   const financing = approval?.financing === 'sim' || approval?.financing === 'nao' ? approval.financing : 'desconhecido'
   const photoOptions = candidates(p, approval?.hiddenPhotos || [])
@@ -44,8 +47,9 @@ function materials(p: Property, code: string, approval?: Promotion): Kit & { pho
     count(bedrooms, 'quarto'), count(bathrooms, 'banheiro'), count(parkingSpaces, 'vaga')].filter(Boolean).join(' · ')
   const terms = purpose === 'venda' && financing !== 'desconhecido'
     ? financing === 'sim' ? 'Aceita financiamento sujeito a análise.' : 'Não aceita financiamento.' : ''
-  const description = [heading, amount, facts, terms].filter(Boolean).join('\n')
-  const signature = BROKER_NAME + ' · ' + BROKER_CRECI
+  const summary = approval?.approvedForRelease && approval.approvedVersion === version(p) ? approval.releaseSummary : null
+  const description = (summary ? [summary, amount] : [heading, amount, facts, terms]).filter(Boolean).join('\n')
+  const signature = BROKER_SIGNATURE
   const captions = mapKeys(keys, channel => {
     if (isPortal(channel)) return [description, signature].join('\n')
     const invitation = {
@@ -61,7 +65,7 @@ function materials(p: Property, code: string, approval?: Promotion): Kit & { pho
   })
   return { id, code, version: version(p), title, city, neighborhood, type, purpose, price, totalArea, builtArea,
     bedrooms, bathrooms, parkingSpaces, siteVisible, photoOptions, photos, captions, financing, cep: approval?.cep || '',
-    usefulArea: approval?.usefulArea ?? null,
+    usefulArea: p.hideArea ? null : approval?.usefulArea ?? null,
     links: mapKeys(keys, key => SITE_URL + '/imovel/' + encodeURIComponent(p.slug) + '?ref=' + key),
   }
 }
@@ -75,15 +79,16 @@ function checks(p: Property, kit: Kit, promotion?: Promotion) {
   if (!p.title.trim() || !isRealNeighborhood(p.neighborhood) || p.city !== p.citySlug || !/^[a-z0-9_-]+$/i.test(p.slug))
     blockers.push('Confira título, cidade, bairro e endereço da ficha.')
   if (p.price <= 0) blockers.push('Informe o preço em reais.')
-  if (p.totalArea <= 1 || (p.builtArea != null && p.builtArea <= 1)) blockers.push('Confirme a área em m². Medida provisória ou ausente.')
+  if (p.hideArea) warnings.push('Área omitida da divulgação até reconferência das medidas.')
+  if (!p.hideArea && (p.totalArea <= 1 || (p.builtArea != null && p.builtArea <= 1))) blockers.push('Confirme a área em m². Medida provisória ou ausente.')
   if ([p.bedrooms, p.bathrooms, p.parkingSpaces].some(n => n != null && n < 0)) blockers.push('Revise as quantidades de cômodos e vagas.')
-  if (!kit.photos.length || [p.coverImageUrl, ...p.images.map(i => i.src)].some(src => !finalPhoto(src, p.id)))
+  if (!kit.photos.length || [p.coverImageUrl, ...p.images.filter(i => !i.hidden).map(i => i.src)].some(src => !finalPhoto(src, p.id)))
     blockers.push('Confira a capa e a galeria. Há fotos temporárias, ausentes ou fora da pasta definitiva do imóvel.')
   if (promotion?.selectedPhotos.length && kit.photos.length !== promotion.selectedPhotos.length)
     blockers.push('Uma foto escolhida saiu da galeria. Atualize a seleção de fotos.')
   if (promotion?.hiddenPhotos.length) warnings.push('Artes, mapas ou documentos separados na revisão inicial ficaram fora da seleção.')
   const original = promotion?.initialVersion === kit.version
-  if (promotion?.initialNote) warnings.push('Levantamento de 19/12/2026 · ' + promotion.initialNote)
+  if (promotion?.initialNote && !promotion.approvedForRelease) warnings.push('Levantamento de 19/12/2026 · ' + promotion.initialNote)
   if (promotion?.initialSlug && promotion.initialSlug !== p.slug) warnings.push('Confira os links antigos com o endereço /imovel/' + promotion.initialSlug)
   const values = Array.from(details.matchAll(/R\$\s*(\d[\d.]*(?:,\d+)?)(?:\s*(milh[ãõ]o|milhões|mil)\b)?/gi),
     m => Number(m[1].replace(/\./g, '').replace(',', '.')) * (!m[2] ? 1 : m[2].toLowerCase() === 'mil' ? 1000 : 1000000))
@@ -110,16 +115,21 @@ function listing(p: Property, promotion: Promotion | undefined, now: number): Li
   const state = p.status !== 'disponivel' ? 'indisponivel' : promotion?.paused ? 'pausado'
     : audit.blockers.length ? 'bloqueado' : !expiry || promotion?.approvedVersion !== kit.version ? 'revisar'
     : expiry <= now ? 'expirado' : 'aprovado'
+  const approvedForRelease = state === 'aprovado' && !!promotion?.approvedForRelease
   const tasks: Listing['tasks'] = []
   for (const channel of keys) {
     const target = promotion?.targets.find(t => t.channel === channel)
-    const active = state === 'aprovado' && selected.includes(channel) && (!isPortal(channel) || issues[channel].length === 0)
-    if (!active && !target?.simulatedVersion && !target?.externalUrl) continue
-    const action = !active ? 'retirar' : !target?.simulatedVersion && !target?.externalUrl ? 'incluir'
-      : target?.simulatedVersion === targetVersion(kit, channel) ? 'manter' : 'atualizar'
-    tasks.push({ channel, action, externalUrl: target?.externalUrl ?? null })
+    const published = !!target?.publishedVersion
+    const existing = published || target?.simulatedVersion || target?.externalUrl
+    const active = state === 'aprovado' && selected.includes(channel) && (!isPortal(channel) || issues[channel].length === 0) &&
+      (!published || (approvedForRelease && kit.siteVisible))
+    if (!active && !existing) continue
+    const action = !active ? 'retirar' : !existing || (channel === 'facebook' && approvedForRelease && !published) ? 'incluir'
+      : (target?.publishedVersion || target?.simulatedVersion) === targetVersion(kit, channel) ? 'manter' : 'atualizar'
+    tasks.push({ channel, action, externalUrl: target?.externalUrl ?? null, published })
   }
   return { ...kit, ...audit, status: p.status, selected, portalIssues: issues, state, tasks,
+    approvedForRelease, releaseSummary: approvedForRelease ? promotion?.releaseSummary ?? null : null,
     reminder: state === 'aprovado' && !!expiry && expiry - now <= 7 * day,
     expiresAt: promotion?.expiresAt?.toISOString() ?? null, approvedAt: promotion?.approvedAt?.toISOString() ?? null,
     revision: promotion?.revision ?? 0,
@@ -139,9 +149,9 @@ export async function snapshot(tx: Prisma.TransactionClient, role: string): Prom
   const ids = new Set(items.map(i => i.id))
   for (const row of saved) {
     if (ids.has(row.propertyId)) continue
-    for (const { channel, externalUrl, simulatedVersion } of row.targets) {
-      if (isChannel(channel) && !isPortal(channel) && (externalUrl || simulatedVersion))
-        removals.push({ id: row.propertyId, code: row.code, channel, externalUrl })
+    for (const { channel, externalUrl, simulatedVersion, publishedVersion } of row.targets) {
+      if (isChannel(channel) && !isPortal(channel) && (externalUrl || simulatedVersion || publishedVersion))
+        removals.push({ id: row.propertyId, code: row.code, channel, externalUrl, published: !!publishedVersion, revision: row.revision })
     }
   }
   const feeds = mapKeys(portals, portal => {

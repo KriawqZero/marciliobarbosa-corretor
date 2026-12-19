@@ -1,3 +1,4 @@
+import { previousPropertySlugs } from "@/lib/legacy-property-slugs";
 import { NextResponse } from "next/server";
 import { gallery, invalidate } from "@/server/divulgacao/versao";
 import { env } from "process";
@@ -208,6 +209,7 @@ function serializeProperty(property: {
   bathrooms: number | null;
   parkingSpaces: number | null;
   totalArea: number;
+  hideArea: boolean;
   builtArea: number | null;
   coverImageUrl: string;
   featured: boolean;
@@ -220,12 +222,13 @@ function serializeProperty(property: {
   images?: Array<{
     id: string;
     src: string;
+    hidden: boolean;
     alt: string;
     width: number;
     height: number;
     sortOrder: number;
   }>;
-}) {
+}, publicView = false) {
   return {
     id: property.id,
     slug: property.slug,
@@ -243,15 +246,15 @@ function serializeProperty(property: {
     bedrooms: property.bedrooms,
     bathrooms: property.bathrooms,
     parkingSpaces: property.parkingSpaces,
-    totalArea: property.totalArea,
-    builtArea: property.builtArea,
+    totalArea: publicView && property.hideArea ? null : property.totalArea,
+    builtArea: publicView && property.hideArea ? null : property.builtArea,
     coverImage: property.coverImageUrl,
     featured: property.featured,
     specialOpportunity: property.specialOpportunity,
     tags: property.tags,
     status: property.status,
     whatsappMessage: property.whatsappMessage,
-    gallery: property.images?.map((img) => ({
+    gallery: property.images?.filter(img => !publicView || !img.hidden).map((img) => ({
       id: img.id,
       src: img.src,
       alt: img.alt,
@@ -276,7 +279,8 @@ export async function GET(req: Request) {
     const prisma = requirePrisma();
     const url = new URL(req.url);
     const id = url.searchParams.get("id");
-    const slug = url.searchParams.get("slug");
+    const requestedSlug = url.searchParams.get("slug");
+    const slug = requestedSlug && (previousPropertySlugs.get(requestedSlug) ?? requestedSlug);
 
     const visibility = isAuthorized(req) ? {} : { siteVisible: true };
     const headers = { "Cache-Control": "private, no-store", Vary: "Authorization" };
@@ -301,7 +305,7 @@ export async function GET(req: Request) {
         );
       }
 
-      return NextResponse.json({ property: serializeProperty(property) }, { headers });
+      return NextResponse.json({ property: serializeProperty(property, !isAuthorized(req)) }, { headers });
     }
 
     const purpose = url.searchParams.get("purpose");
@@ -384,7 +388,7 @@ export async function GET(req: Request) {
       pages,
       hasPrev,
       hasNext,
-      properties: properties.map(serializeProperty),
+      properties: properties.map(p => serializeProperty(p, !isAuthorized(req))),
     }, { headers });
   } catch (error) {
     console.error(error);
@@ -671,6 +675,14 @@ export async function PUT(req: Request) {
       : undefined;
 
     const property = await prisma.$transaction(async (tx) => {
+      // O app recria as linhas da galeria mesmo se a foto não mudar.
+      const hidden = await tx.propertyImage.findMany({
+        where: { propertyId: existing.id, hidden: true }, select: { src: true },
+      });
+      const blocked = new Set(hidden.map(i => i.src));
+      if (data.coverImageUrl && blocked.has(data.coverImageUrl)) {
+        throw new Error("Capa retirada de circulação.");
+      }
       const updated = await tx.property.update({
         include: gallery,
         where: { id: existing.id },
@@ -716,7 +728,7 @@ export async function PUT(req: Request) {
             ? {
                 images: {
                   deleteMany: {},
-                  create: normalizedImages,
+                  create: normalizedImages.map(img => ({ ...img, hidden: blocked.has(img.src) })),
                 },
               }
             : {}),
@@ -738,6 +750,9 @@ export async function PUT(req: Request) {
       property: property ? serializeProperty(property) : null,
     });
   } catch (error) {
+    if (error instanceof Error && error.message === "Capa retirada de circulação.") {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
     console.error(error);
     return NextResponse.json(
       {

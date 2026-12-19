@@ -6,11 +6,19 @@ import { botao } from '../pedido'
 import { campo, destinos, identidade, portal, rotulo, titulo, type Salvar } from './comum'
 import { Xml } from './portais'
 
-type Props = { item: Listing, salvar: Salvar }
+type Props = { item: Listing, corretor: boolean, salvar: Salvar }
 
-function Referencia({ item, channel, salvar }: Props & { channel: Channel }) {
-  const url = item.tasks.find(task => task.channel === channel)?.externalUrl
+function Referencia({ item, channel, corretor, salvar }: Props & { channel: Channel }) {
+  const task = item.tasks.find(task => task.channel === channel)
+  const url = task?.externalUrl
+  const real = task?.published || (channel === 'facebook' && item.approvedForRelease && item.selected.includes(channel))
   function registrar(externalUrl: string) {
+    if (real) {
+      if (!window.confirm('Conferiu que o imóvel está divulgado com os dados atuais na publicação indicada? Esta ação só registra a conferência.')) return
+      void salvar({ ...identidade(item), action: 'confirmarPublicacao', channel, externalUrl, checked: true },
+        'Publicação conferida e registrada na ficha.')
+      return
+    }
     void salvar({ ...identidade(item), action: 'referencia', channel, externalUrl },
       externalUrl ? 'Referência guardada na ficha.' : 'Referência desvinculada da ficha.')
   }
@@ -20,19 +28,26 @@ function Referencia({ item, channel, salvar }: Props & { channel: Channel }) {
     registrar(String(new FormData(event.currentTarget).get('url')).trim())
   }
 
+  if (real && (!corretor || task?.action === 'manter' || task?.action === 'retirar')) return (
+    <div className="space-y-1 border-t border-cinza-200 pt-3">
+      <p>{task?.published ? 'Publicação registrada' : 'Aguardando conferência do corretor'}</p>
+      {url && <p className="break-all text-xs">{url}</p>}
+      {task?.action === 'retirar' && <p>Confira a retirada no canal e registre a baixa em Pendências.</p>}
+    </div>
+  )
   return (
     <details className="border-t border-cinza-200 pt-2" open={!!url}>
-      <summary className="cursor-pointer py-3 font-semibold text-azul-escuro">Referência de anúncio existente</summary>
+      <summary className="cursor-pointer py-3 font-semibold text-azul-escuro">{real ? 'Registrar publicação conferida' : 'Referência de anúncio existente'}</summary>
       <form className="space-y-3" onSubmit={gravar}>
-        <p className="text-slate-600">Guarde o endereço para conferir a retirada depois. O sistema não acessa o anúncio.</p>
+        <p className="text-slate-600">{real ? 'Cole o link do post após conferir o imóvel no Facebook. Este registro não cria ou altera posts.' : 'Guarde o endereço para conferir a retirada depois. O sistema não acessa o anúncio.'}</p>
         <label className={rotulo}>
           Endereço no canal
           <input className={campo} type="url" name="url" defaultValue={url ?? ''} pattern="https://.+" required
             maxLength={500} placeholder="https://…" autoComplete="off" />
         </label>
         <div className="flex flex-wrap gap-2">
-          <button type="submit" className={botao}>Guardar referência</button>
-          {url && (
+          <button type="submit" className={botao}>{real ? 'Confirmar publicação' : 'Guardar referência'}</button>
+          {url && !real && (
             <button type="button" className={botao} onClick={() => {
               if (window.confirm('Desvincular esse endereço da ficha? O anúncio original continuará como está.')) registrar('')
             }}>Desvincular endereço</button>
@@ -43,7 +58,7 @@ function Referencia({ item, channel, salvar }: Props & { channel: Channel }) {
   )
 }
 
-function Previa({ item, channel, salvar }: Props & { channel: Channel }) {
+function Previa({ item, channel, corretor, salvar }: Props & { channel: Channel }) {
   const [feedback, setFeedback] = useState('')
   const task = item.tasks.find(entry => entry.channel === channel)
   const approved = item.state === 'aprovado' && item.selected.includes(channel)
@@ -64,7 +79,7 @@ function Previa({ item, channel, salvar }: Props & { channel: Channel }) {
     <div className="min-w-0 space-y-4">
       <div className="flex flex-wrap justify-between gap-2">
         <p className={cn('font-semibold', approved ? 'text-verde' : 'text-slate-600')}>
-          {approved ? 'Canal aprovado para simulação' : 'Prévia sem aprovação vigente neste canal'}
+          {approved ? item.approvedForRelease && ['facebook', 'creci'].includes(channel) ? 'Canal autorizado. Confira a elegibilidade.' : 'Canal aprovado para simulação' : 'Prévia sem aprovação vigente neste canal'}
         </p>
         {task && <p className="font-semibold text-azul-medio">{labels[task.action]}</p>}
       </div>
@@ -86,12 +101,12 @@ function Previa({ item, channel, salvar }: Props & { channel: Channel }) {
         </p>
       ) : <Xml destino={channel} id={item.id} version={item.version} />)}
       {['facebook', 'grupo', 'instagram', 'google'].includes(channel) &&
-        <Referencia item={item} channel={channel} salvar={salvar} />}
+        <Referencia item={item} channel={channel} corretor={corretor} salvar={salvar} />}
     </div>
   )
 }
 
-export function Materiais({ item, salvar }: Props) {
+export function Materiais({ item, corretor, salvar }: Props) {
   const [channel, setChannel] = useState<Channel>(item.selected[0] ?? 'facebook')
   return (
     <section className="min-w-0 space-y-4">
@@ -102,7 +117,7 @@ export function Materiais({ item, salvar }: Props) {
           {destinos.map(value => <option key={value} value={value}>{channels[value]}</option>)}
         </select>
       </label>
-      <Previa key={`${channel}-${item.version}-${item.revision}`} channel={channel} item={item} salvar={salvar} />
+      <Previa key={`${channel}-${item.version}-${item.revision}`} channel={channel} item={item} corretor={corretor} salvar={salvar} />
       <Artes kit={item} />
     </section>
   )

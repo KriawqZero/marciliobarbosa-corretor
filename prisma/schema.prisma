@@ -57,6 +57,7 @@ model User {
 
 model Property {
   siteVisible         Boolean           @default(false)
+  hideArea            Boolean           @default(false)
   id                  String            @id @default(cuid())
   slug                String            @unique
   title               String
@@ -107,6 +108,7 @@ model Property {
 }
 
 model PropertyImage {
+  hidden      Boolean  @default(false)
   id          String   @id @default(cuid())
   /// Ordem da galeria (0..n). Ajuda a manter a sequência de thumbnails.
   sortOrder   Int      @default(0)
@@ -222,6 +224,8 @@ model Promotion {
   paused          Boolean @default(false)
   revision        Int @default(0)
   approvedVersion String?
+  approvedForRelease Boolean @default(false)
+  releaseSummary String?
   approvedBy      String?
   approvedAt      DateTime?
   expiresAt       DateTime?
@@ -238,6 +242,7 @@ model PromotionTarget {
   promotion        Promotion @relation(fields: [propertyId], references: [propertyId], onDelete: Restrict)
   channel          String
   simulatedVersion String?
+  publishedVersion String?
   externalUrl      String?
   updatedAt        DateTime @updatedAt
 

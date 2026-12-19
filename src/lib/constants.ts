@@ -8,6 +8,7 @@ export const BROKER_PHONE_DISPLAY = '(67) 99629-4660'
 export const BROKER_PHONE_TEL = `+${BROKER_PHONE}`
 export const BROKER_EMAIL = 'barbosasmarcilio@gmail.com'
 export const BROKER_CRECI = 'CRECI/MS 17.159'
+export const BROKER_SIGNATURE = BROKER_NAME.replace(/^Corretor /, '') + ' · Corretor de Imóveis · ' + BROKER_CRECI
 
 export const WHATSAPP_DEFAULT_MESSAGE =
   'Olá! Gostaria de mais informações sobre imóveis disponíveis em Corumbá e Ladário.'
@@ -39,7 +40,7 @@ export const BROKER_LONGITUDE = '-57.6424487'
 /// site e os perfis são a mesma pessoa. URLs limpas, sem parâmetro de sessão ou
 /// de tema — o buscador trata cada variação como endereço diferente.
 export const BROKER_SOCIAL_PROFILES: string[] = [
-  'https://www.facebook.com/marcilio.barbosa.169',
+  'https://www.facebook.com/profile.php?id=61597945374188',
   'https://www.instagram.com/barbosamarcilio17159',
 ]
 /// Horário de atendimento no formato schema.org. É o que produz o "Aberto

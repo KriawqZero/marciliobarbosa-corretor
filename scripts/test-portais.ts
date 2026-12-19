@@ -2,6 +2,7 @@
 // Dados sintéticos, sem banco, servidor, arquivos de saída ou solicitações de rede.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { BROKER_CRECI, BROKER_SIGNATURE } from '../src/lib/constants'
 import { channels, portals, type Kit } from '../src/lib/divulgacao'
 import { portalIssues, portalXml } from '../src/server/divulgacao/portais'
 import { invalidate, version, type Property } from '../src/server/divulgacao/versao'
@@ -88,6 +89,65 @@ for (const changes of vrOnly) {
 const lot: Kit = { ...sale, type: 'terreno', bedrooms: null, bathrooms: null, builtArea: null, usefulArea: null }
 assert.doesNotMatch(portalXml('zap', [lot]), /LivingArea|Bedrooms|Bathrooms/)
 
+const eligible = {
+  ...sale, photos: sale.photos.slice(0, 2),
+  captions: { ...sale.captions, creci: 'Imóvel com sala & quartos. Detalhe ]]> de teste.' },
+}
+const examples: [Kit['type'], string, string][] = [
+  ['casa', 'Sobrado com terreno à venda na orla de Ladário', 'M-2-T-2'],
+  ['comercial', 'Barracão comercial com pátio', 'M-3-T-1'],
+  ['comercial', 'Prédio comercial à venda no Centro de Ladário', 'M-3-T-11'],
+  ['comercial', 'Vende-se galpão comercial em Corumbá', 'M-3-T-6'],
+  ['comercial', 'Sala comercial no Centro', 'M-3-T-15'],
+  ['comercial', 'Salão comercial no Centro', 'M-3-T-16'],
+  ['rural', 'Fazenda à venda no Pantanal', 'M-5-T-1'],
+  ['rural', 'Chácara em Corumbá', 'M-5-T-2'],
+  ['rural', 'Haras com área de pastagem', 'M-5-T-3'],
+  ['rural', 'Rancho à venda em Albuquerque', 'M-5-T-4'],
+  ['rural', 'SÍTIO PRODUTIVO À VENDA', 'M-5-T-5'],
+  ['rural', 'Terreno rural com vista para o rio', 'M-5-T-6'],
+]
+for (const [type, title, subtype] of examples) {
+  const item = { ...eligible, type, title }
+  const feed = portalXml('creci', [item], { live: true })
+  assert.ok(feed.includes(`<master_type>${subtype.slice(0, 3)}</master_type>`))
+  assert.ok(feed.includes(`<type>${subtype}</type>`))
+  assert.ok(feed.includes(`<creci>${BROKER_CRECI.replace(/\D/g, '')}-F</creci>`))
+  assert.doesNotMatch(feed, /PRÉVIA|Conferir a inscrição|IMPORTAR|undefined/)
+  assert.equal(feed.split(BROKER_SIGNATURE).length, 2)
+  if (type !== 'casa') assert.ok(portalIssues('zap', item).some(issue => issue.includes('subtipo')))
+  previews.push(feed)
+}
+const signed = { ...eligible, captions: { ...eligible.captions, creci: eligible.captions.creci + '\n' + BROKER_SIGNATURE } }
+const hiddenArea = { ...eligible, totalArea: 0, builtArea: null, usefulArea: null }
+assert.doesNotMatch(portalXml('creci', [hiddenArea], { live: true }), /total_area|useful_area|built_area/)
+assert.equal(portalXml('creci', [signed]), portalXml('creci', [eligible], { live: false }))
+assert.match(BROKER_SIGNATURE, /Corretor de Imóveis.*CRECI/i)
+assert.match(portalXml('creci', [signed]), /PRÉVIA PRIVADA/)
+assert.throws(() => portalXml('creci', [], { live: true }))
+assert.throws(() => portalXml('creci', [sale], { live: true }), /fotos inválidas/)
+assert.throws(() => portalXml('creci', [{ ...eligible, siteVisible: false }], { live: true }), /privada/)
+for (const portal of ['zap', 'buskaza'] as const) {
+  assert.throws(() => portalXml(portal, [sale], { live: true }), /Somente o CRECI/)
+}
+const unsafe: Partial<Kit>[] = [
+  { type: 'comercial', title: 'Mercado à venda com prédio próprio' },
+  { type: 'comercial', title: 'Loja próxima ao prédio comercial' },
+  { type: 'comercial', title: 'Sobrado comercial e residencial' },
+  { type: 'rural', title: 'Chácara ou sítio na zona rural' },
+  { type: 'rural', title: 'Rancho e prédio comercial à venda' },
+  { type: 'rural', title: 'Terreno ao lado de uma fazenda' },
+  { type: 'casa', title: 'Sobrado ou casa para locação' },
+  { type: 'casa', title: 'Sobrado e casa para locação' },
+  { captions: { ...sale.captions, creci: 'A'.repeat(500) } },
+  { cep: '' },
+]
+for (const changes of unsafe) {
+  const candidate = { ...eligible, id: 'outro', code: 'MB02', ...changes }
+  assert.ok(portalIssues('creci', candidate).length)
+  assert.throws(() => portalXml('creci', [eligible, candidate], { live: true }))
+}
+
 // Verificação adicional de boa formação, sem carregar esquemas externos.
 const parse = spawnSync('python3', ['-I', '-c', `
 import sys, xml.etree.ElementTree as ET
@@ -110,9 +170,9 @@ async function testApproval() {
     ...sale, ...timestamps, city: 'corumba', citySlug: 'corumba', slug: 'casa-de-teste',
     shortDescription: 'Teste', longDescription: 'Teste', status: 'disponivel',
     priceSuffix: null, priceNote: null, featured: false, specialOpportunity: false,
-    tags: [], whatsappMessage: '', coverImageUrl: sale.photos[0],
+    tags: [], whatsappMessage: '', coverImageUrl: sale.photos[0], hideArea: false,
     images: [{ ...timestamps, id: 'foto', propertyId: sale.id, src: sale.photos[0],
-      alt: 'Capa', sortOrder: 0, width: 1200, height: 800 }],
+      alt: 'Capa', sortOrder: 0, width: 1200, height: 800, hidden: false }],
   }
   const approvedVersion = version(item)
   const updates: unknown[] = []
@@ -135,5 +195,5 @@ async function testApproval() {
 }
 
 testApproval()
-  .then(() => console.log('Prévias privadas e invalidação de aprovações validadas.'))
+  .then(() => console.log('Prévias privadas, XML do CRECI e invalidação de aprovações validados.'))
   .catch(error => { console.error(error); process.exitCode = 1 })

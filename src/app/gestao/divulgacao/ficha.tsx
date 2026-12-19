@@ -22,12 +22,14 @@ function Aprovacao({ item, salvar }: Omit<Props, 'corretor'>) {
     event.preventDefault()
     const dados = new FormData(event.currentTarget)
     if (!escolha.length) return
+    const release = dados.has('release')
+    if (release && !window.confirm('Liberar a ficha nos canais escolhidos? A seleção do site e o XML do CRECI poderão mudar imediatamente.')) return
     void salvar({
-      action: 'aprovar', ...identidade(item), channels: escolha,
+      action: 'aprovar', ...identidade(item), channels: escolha, release,
       days: Number(dados.get('days')), cep: dados.get('cep'), financing: dados.get('financing'),
       usefulArea: dados.get('usefulArea') ? Number(dados.get('usefulArea')) : null,
       authorized: dados.has('authorized'), checked: dados.has('checked'),
-    }, `Aprovação de ${item.code} registrada. Nenhum anúncio foi enviado.`)
+    }, release ? `Autorização de ${item.code} registrada. Confira as pendências por canal.` : `Simulação de ${item.code} registrada.`)
   }
 
   return (
@@ -81,6 +83,12 @@ function Aprovacao({ item, salvar }: Omit<Props, 'corretor'>) {
         <input type="checkbox" className={marcacao} name="checked" required />
         Conferi disponibilidade, preço, condições, fotos, textos e alertas desta ficha.
       </label>
+      {item.siteVisible && (
+        <label className="flex cursor-pointer items-start gap-2 rounded-lg bg-amber-50 p-3 text-amber-950">
+          <input type="checkbox" className={marcacao} name="release" defaultChecked={item.approvedForRelease} />
+          Liberar para divulgação real. A Página usa a seleção pública do site e o CRECI recebe os imóveis elegíveis pela integração. Os demais canais são simulações.
+        </label>
+      )}
       <button className={destaque} type="submit" disabled={!escolha.length}>Registrar aprovação</button>
     </form>
   )
@@ -262,6 +270,7 @@ export function Ficha({ item, corretor, salvar }: Props) {
       </div>
       {item.expiresAt && (vigente || item.state === 'expirado') && (
         <div className={cn('rounded-lg p-3', item.reminder || !vigente ? 'bg-amber-50 text-amber-900' : 'bg-emerald-50 text-verde')}>
+          <p className="mb-1 font-semibold">{item.approvedForRelease ? 'Autorizado para divulgação' : 'Sem liberação real'}</p>
           <strong>{vigente ? 'Aprovação válida até' : 'Aprovação vencida em'} {horario(item.expiresAt)} (MS)</strong>
           <p>{item.selected.map(c => channels[c]).join(' · ')}</p>
           {item.reminder && <p className="mt-2">Reconfirme as condições antes do vencimento.</p>}
@@ -279,7 +288,7 @@ export function Ficha({ item, corretor, salvar }: Props) {
       <div hidden={aba !== 'Revisão'}>
         <Revisao key={`${item.version}-${item.revision}-${item.state}`} item={item} corretor={corretor} salvar={salvar} />
       </div>
-      {aba === 'Materiais' && <Materiais key={`${item.version}-${item.revision}-${item.state}`} item={item} salvar={salvar} />}
+      {aba === 'Materiais' && <Materiais key={`${item.version}-${item.revision}-${item.state}`} item={item} corretor={corretor} salvar={salvar} />}
       {aba === 'Histórico' && (
         <div>
           {!item.history.length && <p className="text-slate-600">Esta ficha ainda não tem registros.</p>}

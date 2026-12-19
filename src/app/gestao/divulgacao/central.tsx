@@ -140,8 +140,8 @@ export function Central() {
           </div>
         </div>
         <div className="rounded-xl border border-dourado/40 bg-dourado-claro/50 px-4 py-3 text-sm text-azul-escuro">
-          <strong className="mr-2">Prévia privada</strong>
-          A aprovação vale só para a simulação. Nada é publicado, enviado ou retirado do site, das redes ou dos portais.
+          <strong className="mr-2">Gestão privada</strong>
+          A liberação real atualiza as seleções do site e o XML do CRECI. As simulações não criam nem removem posts no Facebook.
         </div>
         {erro && <p role="alert" className="text-sm text-vermelho">{erro} Atualize antes de continuar.</p>}
         {!data && !erro && <p role="status">Carregando carteira…</p>}
@@ -227,7 +227,7 @@ export function Central() {
                 </div>
               </div>
             )}
-            {aba === 'Pendências' && <Pendencias queue={pendencias} items={itens} abrir={conferir} salvar={salvar} />}
+            {aba === 'Pendências' && <Pendencias queue={pendencias} items={itens} corretor={corretor} abrir={conferir} salvar={salvar} />}
             {aba === 'Portais' && <Portais feeds={data.feeds} salvar={salvar} />}
           </fieldset>
         )}
