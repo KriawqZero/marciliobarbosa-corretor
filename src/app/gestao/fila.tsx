@@ -53,7 +53,7 @@ function mensagem(error: unknown) {
     : 'Falha na conexão. Verifique a internet e tente novamente.'
 }
 
-export function Fila() {
+export function Fila({ divulgacao }: { divulgacao: boolean }) {
   const [data, setData] = useState<Resumo | null>(null)
   const [filter, setFilter] = useState<Filtro>('abertos')
   const [page, setPage] = useState(1)
@@ -175,6 +175,7 @@ export function Fila() {
             <h1 className="mt-1 text-3xl font-bold text-azul-escuro sm:text-4xl">Atendimentos</h1>
           </div>
           <div className="flex gap-2">
+            {divulgacao && <Link className={botao} href="/gestao/divulgacao">Divulgação</Link>}
             <button className={botao} disabled={busy} onClick={() => refresh()}>Atualizar</button>
             <button className={botao} disabled={busy} onClick={sair}>Sair</button>
           </div>

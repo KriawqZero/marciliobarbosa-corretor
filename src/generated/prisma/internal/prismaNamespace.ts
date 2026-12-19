@@ -1415,6 +1415,8 @@ export const PromotionScalarFieldEnum = {
   initialNote: 'initialNote',
   initialSlug: 'initialSlug',
   initialVersion: 'initialVersion',
+  hiddenPhotos: 'hiddenPhotos',
+  selectedPhotos: 'selectedPhotos',
   paused: 'paused',
   revision: 'revision',
   approvedVersion: 'approvedVersion',

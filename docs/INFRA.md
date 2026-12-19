@@ -66,15 +66,12 @@ seu `new PrismaClient` — cinco clients, cinco pools contra o mesmo Postgres.
 A home é **ISR de 5 minutos** (`export const revalidate = 300`). As listagens são dinâmicas.
 A ficha usa ISR sob demanda com teto de 600 segundos.
 
-Toda mutação em `/api/imovel` (POST, PUT, DELETE) chama
-`revalidatePropertyRoutes()` de `src/lib/revalidate.ts`, que derruba home,
-`/imoveis`, categorias, sitemap, RSS e ficha afetada. A tag do catálogo expira imediatamente.
-A notificação do IndexNow ocorre após a última gravação das fotos.
-
-**Isso não é opcional.** A home era `force-dynamic` justamente para garantir que
-um cadastro novo aparecesse; o ISR só é seguro porque a invalidação existe. Se
-surgir um caminho de escrita novo (outra rota, um job), ele precisa chamar a
-mesma função — senão o corretor cadastra e não vê.
+O PUT e o DELETE de imóveis com `siteVisible=true` chamam
+`revalidatePropertyRoutes()` de `src/lib/revalidate.ts` para invalidar home,
+listagens, categorias, sitemap, RSS e ficha afetada e avisar o IndexNow.
+O POST salva um rascunho privado e não avisa buscadores. Leituras públicas
+filtram por visibilidade e usam a versão `visible-v1` das chaves de cache.
+Qualquer futura mudança de visibilidade deve invalidar os caminhos afetados.
 
 Sem banco durante o build a home espera a requisição para renderizar.
 A conexão de produção precisa estar disponível em runtime.
@@ -107,8 +104,7 @@ diretas incorporarem as correções e repetir validação, migrações e testes.
 A cópia prévia inclui bundle Git, dois arquivos de fontes e dump PostgreSQL no
 diretório local `backups/20261219-pre-captacao`, fora de Git e do deploy.
 O arquivo principal guarda os fontes do site, o auxiliar inclui medições e
-scripts. Não publicar backups. Para recuperar o estado anterior da aplicação,
-usar a implantação de 15/10/2026 na Railway ou reconstruir os fontes salvos.
+scripts. Não publicar backups. Versões antigas não filtram rascunhos. Consulte o procedimento da central antes de qualquer reversão.
 O rollback de código não exige restauração do banco nem alterações no bucket.
 
 ## Captação e atendimento
@@ -126,3 +122,23 @@ O aplicativo móvel continua lendo a resposta histórica do GET com Bearer.
 
 O [guia de atendimento](ATENDIMENTO.md) cobre ativação, variáveis opcionais,
 verificações, revogação e retorno à versão conciliada.
+
+## Divulgação privada
+
+Veja [rotina, migrações, testes e reversão](DIVULGACAO.md). O banco ganhou
+`Property.siteVisible`, `Promotion`, `PromotionEvent` e `PromotionTarget`.
+Os DTOs `Kit`, `Listing` e `Preview` vivem em `src/lib/divulgacao.ts`.
+A gestão usa `/gestao/divulgacao` e `/api/gestao/divulgacao`, com subrotas
+`/foto` e `/xml` privadas e sem cache. Alterações na central não exigem
+revalidação pública. O GET de imóveis com Bearer continua lendo rascunhos
+no aplicativo. A rota distingue as respostas por Authorization e usa no-store.
+
+A central verifica arquivos definitivos pelo domínio conhecido de mídia
+e gera JPEGs privados com Sharp. Ela não grava, apaga, move ou altera
+permissões no MinIO. O fluxo anterior de upload continua usando endereços
+diretos de mídia. Uma pessoa que já conhece a URL original pode abri-la,
+mesmo com a ficha fora do catálogo. Não enviar documentos ou fotos sigilosas.
+QR e ZIP são gerados sob demanda com qrcode e fflate no navegador.
+
+O desligamento por `PROMOTION_DISABLED=1` preserva a proteção de rascunhos.
+Não reverter para uma aplicação anterior a `67e1c50` com rascunhos no banco.

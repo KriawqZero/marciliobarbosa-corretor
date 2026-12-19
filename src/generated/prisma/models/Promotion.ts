@@ -76,6 +76,8 @@ export type PromotionCountAggregateOutputType = {
   initialNote: number
   initialSlug: number
   initialVersion: number
+  hiddenPhotos: number
+  selectedPhotos: number
   paused: number
   revision: number
   approvedVersion: number
@@ -140,6 +142,8 @@ export type PromotionCountAggregateInputType = {
   initialNote?: true
   initialSlug?: true
   initialVersion?: true
+  hiddenPhotos?: true
+  selectedPhotos?: true
   paused?: true
   revision?: true
   approvedVersion?: true
@@ -245,6 +249,8 @@ export type PromotionGroupByOutputType = {
   initialNote: string | null
   initialSlug: string | null
   initialVersion: string | null
+  hiddenPhotos: string[]
+  selectedPhotos: string[]
   paused: boolean
   revision: number
   approvedVersion: string | null
@@ -286,6 +292,8 @@ export type PromotionWhereInput = {
   initialNote?: Prisma.StringNullableFilter<"Promotion"> | string | null
   initialSlug?: Prisma.StringNullableFilter<"Promotion"> | string | null
   initialVersion?: Prisma.StringNullableFilter<"Promotion"> | string | null
+  hiddenPhotos?: Prisma.StringNullableListFilter<"Promotion">
+  selectedPhotos?: Prisma.StringNullableListFilter<"Promotion">
   paused?: Prisma.BoolFilter<"Promotion"> | boolean
   revision?: Prisma.IntFilter<"Promotion"> | number
   approvedVersion?: Prisma.StringNullableFilter<"Promotion"> | string | null
@@ -306,6 +314,8 @@ export type PromotionOrderByWithRelationInput = {
   initialNote?: Prisma.SortOrderInput | Prisma.SortOrder
   initialSlug?: Prisma.SortOrderInput | Prisma.SortOrder
   initialVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  hiddenPhotos?: Prisma.SortOrder
+  selectedPhotos?: Prisma.SortOrder
   paused?: Prisma.SortOrder
   revision?: Prisma.SortOrder
   approvedVersion?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -329,6 +339,8 @@ export type PromotionWhereUniqueInput = Prisma.AtLeast<{
   initialNote?: Prisma.StringNullableFilter<"Promotion"> | string | null
   initialSlug?: Prisma.StringNullableFilter<"Promotion"> | string | null
   initialVersion?: Prisma.StringNullableFilter<"Promotion"> | string | null
+  hiddenPhotos?: Prisma.StringNullableListFilter<"Promotion">
+  selectedPhotos?: Prisma.StringNullableListFilter<"Promotion">
   paused?: Prisma.BoolFilter<"Promotion"> | boolean
   revision?: Prisma.IntFilter<"Promotion"> | number
   approvedVersion?: Prisma.StringNullableFilter<"Promotion"> | string | null
@@ -349,6 +361,8 @@ export type PromotionOrderByWithAggregationInput = {
   initialNote?: Prisma.SortOrderInput | Prisma.SortOrder
   initialSlug?: Prisma.SortOrderInput | Prisma.SortOrder
   initialVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  hiddenPhotos?: Prisma.SortOrder
+  selectedPhotos?: Prisma.SortOrder
   paused?: Prisma.SortOrder
   revision?: Prisma.SortOrder
   approvedVersion?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -375,6 +389,8 @@ export type PromotionScalarWhereWithAggregatesInput = {
   initialNote?: Prisma.StringNullableWithAggregatesFilter<"Promotion"> | string | null
   initialSlug?: Prisma.StringNullableWithAggregatesFilter<"Promotion"> | string | null
   initialVersion?: Prisma.StringNullableWithAggregatesFilter<"Promotion"> | string | null
+  hiddenPhotos?: Prisma.StringNullableListFilter<"Promotion">
+  selectedPhotos?: Prisma.StringNullableListFilter<"Promotion">
   paused?: Prisma.BoolWithAggregatesFilter<"Promotion"> | boolean
   revision?: Prisma.IntWithAggregatesFilter<"Promotion"> | number
   approvedVersion?: Prisma.StringNullableWithAggregatesFilter<"Promotion"> | string | null
@@ -393,6 +409,8 @@ export type PromotionCreateInput = {
   initialNote?: string | null
   initialSlug?: string | null
   initialVersion?: string | null
+  hiddenPhotos?: Prisma.PromotionCreatehiddenPhotosInput | string[]
+  selectedPhotos?: Prisma.PromotionCreateselectedPhotosInput | string[]
   paused?: boolean
   revision?: number
   approvedVersion?: string | null
@@ -413,6 +431,8 @@ export type PromotionUncheckedCreateInput = {
   initialNote?: string | null
   initialSlug?: string | null
   initialVersion?: string | null
+  hiddenPhotos?: Prisma.PromotionCreatehiddenPhotosInput | string[]
+  selectedPhotos?: Prisma.PromotionCreateselectedPhotosInput | string[]
   paused?: boolean
   revision?: number
   approvedVersion?: string | null
@@ -433,6 +453,8 @@ export type PromotionUpdateInput = {
   initialNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initialSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initialVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenPhotos?: Prisma.PromotionUpdatehiddenPhotosInput | string[]
+  selectedPhotos?: Prisma.PromotionUpdateselectedPhotosInput | string[]
   paused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   approvedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -453,6 +475,8 @@ export type PromotionUncheckedUpdateInput = {
   initialNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initialSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initialVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenPhotos?: Prisma.PromotionUpdatehiddenPhotosInput | string[]
+  selectedPhotos?: Prisma.PromotionUpdateselectedPhotosInput | string[]
   paused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   approvedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -473,6 +497,8 @@ export type PromotionCreateManyInput = {
   initialNote?: string | null
   initialSlug?: string | null
   initialVersion?: string | null
+  hiddenPhotos?: Prisma.PromotionCreatehiddenPhotosInput | string[]
+  selectedPhotos?: Prisma.PromotionCreateselectedPhotosInput | string[]
   paused?: boolean
   revision?: number
   approvedVersion?: string | null
@@ -491,6 +517,8 @@ export type PromotionUpdateManyMutationInput = {
   initialNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initialSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initialVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenPhotos?: Prisma.PromotionUpdatehiddenPhotosInput | string[]
+  selectedPhotos?: Prisma.PromotionUpdateselectedPhotosInput | string[]
   paused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   approvedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -509,6 +537,8 @@ export type PromotionUncheckedUpdateManyInput = {
   initialNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initialSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initialVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenPhotos?: Prisma.PromotionUpdatehiddenPhotosInput | string[]
+  selectedPhotos?: Prisma.PromotionUpdateselectedPhotosInput | string[]
   paused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   approvedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -527,6 +557,8 @@ export type PromotionCountOrderByAggregateInput = {
   initialNote?: Prisma.SortOrder
   initialSlug?: Prisma.SortOrder
   initialVersion?: Prisma.SortOrder
+  hiddenPhotos?: Prisma.SortOrder
+  selectedPhotos?: Prisma.SortOrder
   paused?: Prisma.SortOrder
   revision?: Prisma.SortOrder
   approvedVersion?: Prisma.SortOrder
@@ -588,8 +620,26 @@ export type PromotionScalarRelationFilter = {
   isNot?: Prisma.PromotionWhereInput
 }
 
+export type PromotionCreatehiddenPhotosInput = {
+  set: string[]
+}
+
+export type PromotionCreateselectedPhotosInput = {
+  set: string[]
+}
+
 export type PromotionCreatechannelsInput = {
   set: string[]
+}
+
+export type PromotionUpdatehiddenPhotosInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type PromotionUpdateselectedPhotosInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type PromotionUpdatechannelsInput = {
@@ -639,6 +689,8 @@ export type PromotionCreateWithoutTargetsInput = {
   initialNote?: string | null
   initialSlug?: string | null
   initialVersion?: string | null
+  hiddenPhotos?: Prisma.PromotionCreatehiddenPhotosInput | string[]
+  selectedPhotos?: Prisma.PromotionCreateselectedPhotosInput | string[]
   paused?: boolean
   revision?: number
   approvedVersion?: string | null
@@ -658,6 +710,8 @@ export type PromotionUncheckedCreateWithoutTargetsInput = {
   initialNote?: string | null
   initialSlug?: string | null
   initialVersion?: string | null
+  hiddenPhotos?: Prisma.PromotionCreatehiddenPhotosInput | string[]
+  selectedPhotos?: Prisma.PromotionCreateselectedPhotosInput | string[]
   paused?: boolean
   revision?: number
   approvedVersion?: string | null
@@ -693,6 +747,8 @@ export type PromotionUpdateWithoutTargetsInput = {
   initialNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initialSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initialVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenPhotos?: Prisma.PromotionUpdatehiddenPhotosInput | string[]
+  selectedPhotos?: Prisma.PromotionUpdateselectedPhotosInput | string[]
   paused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   approvedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -712,6 +768,8 @@ export type PromotionUncheckedUpdateWithoutTargetsInput = {
   initialNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initialSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initialVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenPhotos?: Prisma.PromotionUpdatehiddenPhotosInput | string[]
+  selectedPhotos?: Prisma.PromotionUpdateselectedPhotosInput | string[]
   paused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   approvedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -731,6 +789,8 @@ export type PromotionCreateWithoutEventsInput = {
   initialNote?: string | null
   initialSlug?: string | null
   initialVersion?: string | null
+  hiddenPhotos?: Prisma.PromotionCreatehiddenPhotosInput | string[]
+  selectedPhotos?: Prisma.PromotionCreateselectedPhotosInput | string[]
   paused?: boolean
   revision?: number
   approvedVersion?: string | null
@@ -750,6 +810,8 @@ export type PromotionUncheckedCreateWithoutEventsInput = {
   initialNote?: string | null
   initialSlug?: string | null
   initialVersion?: string | null
+  hiddenPhotos?: Prisma.PromotionCreatehiddenPhotosInput | string[]
+  selectedPhotos?: Prisma.PromotionCreateselectedPhotosInput | string[]
   paused?: boolean
   revision?: number
   approvedVersion?: string | null
@@ -785,6 +847,8 @@ export type PromotionUpdateWithoutEventsInput = {
   initialNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initialSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initialVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenPhotos?: Prisma.PromotionUpdatehiddenPhotosInput | string[]
+  selectedPhotos?: Prisma.PromotionUpdateselectedPhotosInput | string[]
   paused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   approvedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -804,6 +868,8 @@ export type PromotionUncheckedUpdateWithoutEventsInput = {
   initialNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initialSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initialVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenPhotos?: Prisma.PromotionUpdatehiddenPhotosInput | string[]
+  selectedPhotos?: Prisma.PromotionUpdateselectedPhotosInput | string[]
   paused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   approvedVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -863,6 +929,8 @@ export type PromotionSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   initialNote?: boolean
   initialSlug?: boolean
   initialVersion?: boolean
+  hiddenPhotos?: boolean
+  selectedPhotos?: boolean
   paused?: boolean
   revision?: boolean
   approvedVersion?: boolean
@@ -884,6 +952,8 @@ export type PromotionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   initialNote?: boolean
   initialSlug?: boolean
   initialVersion?: boolean
+  hiddenPhotos?: boolean
+  selectedPhotos?: boolean
   paused?: boolean
   revision?: boolean
   approvedVersion?: boolean
@@ -902,6 +972,8 @@ export type PromotionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   initialNote?: boolean
   initialSlug?: boolean
   initialVersion?: boolean
+  hiddenPhotos?: boolean
+  selectedPhotos?: boolean
   paused?: boolean
   revision?: boolean
   approvedVersion?: boolean
@@ -920,6 +992,8 @@ export type PromotionSelectScalar = {
   initialNote?: boolean
   initialSlug?: boolean
   initialVersion?: boolean
+  hiddenPhotos?: boolean
+  selectedPhotos?: boolean
   paused?: boolean
   revision?: boolean
   approvedVersion?: boolean
@@ -932,7 +1006,7 @@ export type PromotionSelectScalar = {
   usefulArea?: boolean
 }
 
-export type PromotionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"propertyId" | "code" | "initialNote" | "initialSlug" | "initialVersion" | "paused" | "revision" | "approvedVersion" | "approvedBy" | "approvedAt" | "expiresAt" | "channels" | "cep" | "financing" | "usefulArea", ExtArgs["result"]["promotion"]>
+export type PromotionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"propertyId" | "code" | "initialNote" | "initialSlug" | "initialVersion" | "hiddenPhotos" | "selectedPhotos" | "paused" | "revision" | "approvedVersion" | "approvedBy" | "approvedAt" | "expiresAt" | "channels" | "cep" | "financing" | "usefulArea", ExtArgs["result"]["promotion"]>
 export type PromotionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   targets?: boolean | Prisma.Promotion$targetsArgs<ExtArgs>
   events?: boolean | Prisma.Promotion$eventsArgs<ExtArgs>
@@ -953,6 +1027,8 @@ export type $PromotionPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     initialNote: string | null
     initialSlug: string | null
     initialVersion: string | null
+    hiddenPhotos: string[]
+    selectedPhotos: string[]
     paused: boolean
     revision: number
     approvedVersion: string | null
@@ -1393,6 +1469,8 @@ export interface PromotionFieldRefs {
   readonly initialNote: Prisma.FieldRef<"Promotion", 'String'>
   readonly initialSlug: Prisma.FieldRef<"Promotion", 'String'>
   readonly initialVersion: Prisma.FieldRef<"Promotion", 'String'>
+  readonly hiddenPhotos: Prisma.FieldRef<"Promotion", 'String[]'>
+  readonly selectedPhotos: Prisma.FieldRef<"Promotion", 'String[]'>
   readonly paused: Prisma.FieldRef<"Promotion", 'Boolean'>
   readonly revision: Prisma.FieldRef<"Promotion", 'Int'>
   readonly approvedVersion: Prisma.FieldRef<"Promotion", 'String'>

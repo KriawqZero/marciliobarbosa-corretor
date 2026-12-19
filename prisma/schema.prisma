@@ -217,6 +217,8 @@ model Promotion {
   initialNote     String?
   initialSlug     String?
   initialVersion  String?
+  hiddenPhotos    String[] @default([])
+  selectedPhotos  String[] @default([])
   paused          Boolean @default(false)
   revision        Int @default(0)
   approvedVersion String?

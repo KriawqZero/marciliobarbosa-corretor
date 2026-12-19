@@ -34,7 +34,7 @@ Para revogar o acesso de um perfil, use `bloquear` no lugar de `convite`. Para p
 **Reversão em produção.**
 
 1. Pausar no painel. Como alternativa de emergência, configurar `LEAD_INTAKE_DISABLED=1` no serviço e implantar. A pausa protege a entrada real, os testes privados continuam restritos ao corretor. Para habilitar novamente, remover a variável e conferir o controle do painel.
-2. Se for necessário voltar a aplicação inteira, escolher a implantação conciliada `e3b45ee` na Railway, ou publicar um commit de reversão das mudanças posteriores. Não reescrever o histórico. Manter as tabelas e colunas aditivas para conservar pedidos e notas. Não restaurar o dump antigo sobre dados novos.
+2. Para reverter o atendimento, mantenha o filtro de rascunhos da [central de divulgação](DIVULGACAO.md) e as tabelas aditivas para conservar pedidos e notas. Versões antigas podem expor imóveis privados. Não restaurar o dump antigo sobre dados novos.
 3. Conferir home, catálogo, privacidade, WhatsApp, ficha, sitemap e autenticação do app. Na versão anterior a aba de leads não diferencia testes privados, e os novos recursos da gestão ficam indisponíveis. Antes de retomar a versão nova, verificar a migração e o estado da pausa.
 
 ## Testes locais

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { gallery, invalidate } from "@/server/divulgacao/versao";
 import { env } from "process";
 import {
   PropertyCity,
@@ -669,64 +670,61 @@ export async function PUT(req: Request) {
       ? await canonicalNeighborhood(String(data.neighborhood), data.citySlug)
       : undefined;
 
-    await prisma.property.update({
-      where: { id: existing.id },
-      data: {
-        ...(isNonEmptyString(data.slug) ? { slug: data.slug } : {}),
-        ...(isNonEmptyString(data.title) ? { title: data.title } : {}),
-        ...(data.purpose ? { purpose: data.purpose } : {}),
-        ...(data.type ? { type: data.type } : {}),
-        ...(data.city ? { city: data.city } : {}),
-        ...(isNonEmptyString(data.citySlug) ? { citySlug: data.citySlug } : {}),
-        ...(neighborhood ? { neighborhood } : {}),
-        ...(Number.isFinite(data.price) ? { price: Number(data.price) } : {}),
-        ...(data.priceSuffix !== undefined ? { priceSuffix: data.priceSuffix } : {}),
-        ...(data.priceNote !== undefined ? { priceNote: data.priceNote } : {}),
-        ...(isNonEmptyString(data.shortDescription)
-          ? { shortDescription: data.shortDescription }
-          : {}),
-        ...(isNonEmptyString(data.longDescription)
-          ? { longDescription: data.longDescription }
-          : {}),
-        ...(data.bedrooms !== undefined ? { bedrooms: data.bedrooms } : {}),
-        ...(data.bathrooms !== undefined ? { bathrooms: data.bathrooms } : {}),
-        ...(data.parkingSpaces !== undefined
-          ? { parkingSpaces: data.parkingSpaces }
-          : {}),
-        ...(Number.isFinite(data.totalArea)
-          ? { totalArea: Number(data.totalArea) }
-          : {}),
-        ...(data.builtArea !== undefined ? { builtArea: data.builtArea } : {}),
-        ...(isNonEmptyString(data.coverImageUrl)
-          ? { coverImageUrl: data.coverImageUrl }
-          : {}),
-        ...(data.featured !== undefined ? { featured: data.featured } : {}),
-        ...(data.specialOpportunity !== undefined
-          ? { specialOpportunity: data.specialOpportunity }
-          : {}),
-        ...(Array.isArray(data.tags) ? { tags: data.tags } : {}),
-        ...(data.status ? { status: data.status } : {}),
-        ...(isNonEmptyString(data.whatsappMessage)
-          ? { whatsappMessage: data.whatsappMessage }
-          : {}),
-        ...(normalizedImages
-          ? {
-              images: {
-                deleteMany: {},
-                create: normalizedImages,
-              },
-            }
-          : {}),
-      },
-    });
-
-    const property = await prisma.property.findUnique({
-      where: { id: existing.id },
-      include: {
-        images: {
-          orderBy: { sortOrder: "asc" },
+    const property = await prisma.$transaction(async (tx) => {
+      const updated = await tx.property.update({
+        include: gallery,
+        where: { id: existing.id },
+        data: {
+          ...(isNonEmptyString(data.slug) ? { slug: data.slug } : {}),
+          ...(isNonEmptyString(data.title) ? { title: data.title } : {}),
+          ...(data.purpose ? { purpose: data.purpose } : {}),
+          ...(data.type ? { type: data.type } : {}),
+          ...(data.city ? { city: data.city } : {}),
+          ...(isNonEmptyString(data.citySlug) ? { citySlug: data.citySlug } : {}),
+          ...(neighborhood ? { neighborhood } : {}),
+          ...(Number.isFinite(data.price) ? { price: Number(data.price) } : {}),
+          ...(data.priceSuffix !== undefined ? { priceSuffix: data.priceSuffix } : {}),
+          ...(data.priceNote !== undefined ? { priceNote: data.priceNote } : {}),
+          ...(isNonEmptyString(data.shortDescription)
+            ? { shortDescription: data.shortDescription }
+            : {}),
+          ...(isNonEmptyString(data.longDescription)
+            ? { longDescription: data.longDescription }
+            : {}),
+          ...(data.bedrooms !== undefined ? { bedrooms: data.bedrooms } : {}),
+          ...(data.bathrooms !== undefined ? { bathrooms: data.bathrooms } : {}),
+          ...(data.parkingSpaces !== undefined
+            ? { parkingSpaces: data.parkingSpaces }
+            : {}),
+          ...(Number.isFinite(data.totalArea)
+            ? { totalArea: Number(data.totalArea) }
+            : {}),
+          ...(data.builtArea !== undefined ? { builtArea: data.builtArea } : {}),
+          ...(isNonEmptyString(data.coverImageUrl)
+            ? { coverImageUrl: data.coverImageUrl }
+            : {}),
+          ...(data.featured !== undefined ? { featured: data.featured } : {}),
+          ...(data.specialOpportunity !== undefined
+            ? { specialOpportunity: data.specialOpportunity }
+            : {}),
+          ...(Array.isArray(data.tags) ? { tags: data.tags } : {}),
+          ...(data.status ? { status: data.status } : {}),
+          ...(isNonEmptyString(data.whatsappMessage)
+            ? { whatsappMessage: data.whatsappMessage }
+            : {}),
+          ...(normalizedImages
+            ? {
+                images: {
+                  deleteMany: {},
+                  create: normalizedImages,
+                },
+              }
+            : {}),
         },
-      },
+      });
+
+      await invalidate(tx, existing.id, updated);
+      return updated;
     });
 
     // O slug pode ter mudado nesta edição. Revalidar os dois caminhos: o antigo
@@ -793,7 +791,10 @@ export async function DELETE(req: Request) {
       );
     }
 
-    await prisma.property.delete({ where: { id: existing.id } });
+    await prisma.$transaction(async (tx) => {
+      await tx.property.delete({ where: { id: existing.id } });
+      await invalidate(tx, existing.id);
+    });
 
     // A URL removida também é notificada: é assim que o buscador descobre que
     // deve tirar o anúncio do índice em vez de continuar mandando visita para

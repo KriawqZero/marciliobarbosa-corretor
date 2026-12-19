@@ -115,6 +115,10 @@ try {
     await get(`/api/imovel?slug=${payload.property.slug}`, {}, 404)
     await get(`/api/imovel?id=${propertyId}`, { headers: token })
     assert.ok(!(await (await get('/')).text()).includes(payload.property.title))
+    for (const path of ['/sitemap.xml', '/feed.xml', '/imoveis', '/api/imovel?limit=100']) {
+      assert.ok(!(await (await get(path)).text()).includes(payload.property.slug), path)
+    }
+    await get('/imovel/' + payload.property.slug, {}, 404)
     // Exercitar também o fluxo antigo de edição de um imóvel já público.
     await db.query('UPDATE "Property" SET "siteVisible" = true WHERE id = $1', [propertyId])
   })
