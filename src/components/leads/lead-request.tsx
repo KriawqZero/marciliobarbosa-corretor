@@ -14,7 +14,8 @@ type Match = { code: string; title: string; href: string; price: number }
 type Props =
   | { context: 'property'; propertyId: string }
   | { context: 'contact'; test: boolean }
-  | { context: 'triage'; reference?: string }
+  | { context: 'triage' }
+  | { context: 'selection'; reference: string; visit: boolean }
   | { context: 'search' | 'unavailable'; criteria: string }
 
 function currentSource() {
@@ -95,7 +96,7 @@ export function LeadRequest(props: Props) {
   }, [test])
 
   if (!source) {
-    if (props.context !== 'triage') return null
+    if (props.context !== 'triage' && props.context !== 'selection') return null
     return (
       <p role="status" className="mt-6 text-sm text-slate-700">
         {source === null ? 'O formulário está indisponível no momento. Veja as outras formas de contato abaixo.' : 'Carregando formulário…'}
@@ -107,11 +108,14 @@ export function LeadRequest(props: Props) {
 
 function RequestForm(props: Props & { source: string }) {
   const test = props.context === 'contact' && props.test
-  const onProperty = props.context === 'property'
+  const selected = props.context === 'selection'
+  const onProperty = props.context === 'property' || selected
   const onContact = props.context === 'contact'
   const triage = props.context === 'triage'
-  const qualify = triage || (onProperty && ['facebook', 'messenger', 'marketplace'].includes(props.source))
-  const [intent, setIntent] = useState<Intent | null>(onContact ? 'duvida' : onProperty ? null : 'busca')
+  const qualify = triage || selected || (onProperty && props.source !== 'site')
+  const [intent, setIntent] = useState<Intent | null>(
+    selected ? (props.visit ? 'visita' : 'duvida') : onContact ? 'duvida' : onProperty ? null : 'busca'
+  )
   const [phone, setPhone] = useState(true)
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
@@ -141,7 +145,7 @@ function RequestForm(props: Props & { source: string }) {
       return
     }
 
-    const reference = read('reference').toUpperCase()
+    const reference = selected ? props.reference : read('reference').toUpperCase()
     if (reference && !/^MB(?:\d{2}|[0-9A-F]{12})$/.test(reference)) {
       setError('Confira a referência do anúncio, como MB14, ou deixe em branco.')
       return
@@ -273,7 +277,7 @@ function RequestForm(props: Props & { source: string }) {
                 <label className={labelStyle}>
                   Referência do anúncio <span className="font-normal text-cinza-600">(opcional)</span>
                   <input name="reference" autoComplete="off" autoCapitalize="characters" maxLength={14} placeholder="Ex. MB14"
-                    defaultValue={props.reference} className={fieldStyle} />
+                    className={fieldStyle} />
                 </label>
               )}
             </div>

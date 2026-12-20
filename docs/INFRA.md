@@ -1,6 +1,6 @@
 # Infraestrutura e runtime
 
-Estado presente. Última revisão: 19/12/2026.
+Estado presente. Última revisão em 20/12/2026.
 
 ## Onde roda
 
@@ -136,6 +136,18 @@ em qualquer reversão. O site não depende de um processo local para receber ped
 
 O [guia de atendimento](ATENDIMENTO.md) cobre ativação, variáveis opcionais,
 verificações, revogação e retorno à versão conciliada.
+
+Em 20/12, as seleções passaram a aceitar `cidade`, `bairro` e `ate` em reais
+inteiros, com `ref` ou `utm_source` da lista de canais. Os filtros atuam
+apenas sobre o conjunto aprovado. A rota permanece dinâmica e fora do índice.
+Cada botão de visita usa `/atendimento?ref=grupo&imovel=MB23&pedido=visita`
+com a referência e a origem do cartão. A foto e o preço vêm da seleção atual.
+O POST de `/api/leads` aceita intenção `visita` com `qualification.reference`
+como alternativa ao ID da ficha. A transação confere versão, disponibilidade,
+validade e canal antes de gravar. Uma visita desatualizada recebe HTTP 409.
+O pedido permanece privado até o repasse. Não há migração, configuração nova,
+revalidação adicional ou alteração nos arquivos do MinIO. Reverter o commit
+de filtros e visita restaura o formulário anterior sem apagar pedidos.
 
 ## Central de divulgação e canais
 

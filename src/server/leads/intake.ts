@@ -1,6 +1,7 @@
 import 'server-only'
 import { randomBytes } from 'node:crypto'
 import { requirePrisma } from '@/lib/prisma'
+import { gallery, version } from '@/server/divulgacao/versao'
 import { leadSources as sources } from '@/lib/lead-source'
 import { BROKER_OPENING_HOURS } from '@/lib/constants'
 import { RequestError, isEmail } from './http'
@@ -45,8 +46,7 @@ export function validate(data: Record<string, unknown>) {
   if (name.length < 2 || !/\p{L}/u.test(name) || /[\r\n]/.test(name)) {
     throw new RequestError('Informe seu primeiro nome.')
   }
-  if (!Object.hasOwn(intents, intent) || !['qualquer', 'manha', 'tarde'].includes(period) ||
-      (intent === 'visita' && !propertyId)) {
+  if (!Object.hasOwn(intents, intent) || !['qualquer', 'manha', 'tarde'].includes(period)) {
     throw new RequestError('Selecione um pedido e um período válidos.')
   }
   const email = data.preference === 'email' ? field(data.email, 180).toLowerCase() : null
@@ -61,6 +61,7 @@ export function validate(data: Record<string, unknown>) {
     throw new RequestError('Informe um e-mail válido para o retorno.')
   }
   const preferences = qualification(data.qualification)
+  if (intent === 'visita' && !propertyId && !preferences?.reference) throw new RequestError('Escolha o imóvel para a visita.')
   if (preferences?.reference && (propertyId || intent === 'anunciar')) throw new RequestError('Confira a referência do anúncio.')
   return { ...(preferences && { qualification: preferences }), name, requestId, phone, email, intent, period, propertyId, source: sources.has(source) ? source : 'site',
     message: message || intents[intent as keyof typeof intents] }
@@ -113,14 +114,24 @@ export async function receive(input: ReturnType<typeof validate>, test: boolean)
       let propertyId = input.propertyId
       if (input.qualification?.reference) {
         // A referência é fornecida pelo visitante. Nunca confirmar a existência de rascunhos.
-        const linked = await tx.promotion.findUnique({
-          where: { code: input.qualification.reference },
-          select: { propertyId: true, approvedForRelease: true, paused: true, expiresAt: true, channels: true },
-        })
-        if (linked?.approvedForRelease && !linked.paused && linked.expiresAt && linked.expiresAt > new Date() &&
-          linked.channels.includes('facebook') && process.env.PROMOTION_DISABLED !== '1') propertyId = linked.propertyId
+        // A seleção pode ter mudado entre abrir o anúncio e enviar o formulário.
+        const [linked] = process.env.PROMOTION_DISABLED === '1' ? [] :
+          await tx.$queryRaw<{propertyId: string; approvedVersion: string}[]>`
+            SELECT p."propertyId", p."approvedVersion" FROM "Promotion" p
+            JOIN "Property" i ON i.id = p."propertyId"
+            WHERE p.code = ${input.qualification.reference} AND p."approvedForRelease" AND NOT p.paused
+              AND p."expiresAt" > (now() AT TIME ZONE 'UTC') AND 'facebook' = ANY(p.channels)
+              AND i."siteVisible" AND i.status = 'disponivel' AND i.purpose = 'venda'
+            FOR SHARE OF i, p`
+        if (linked) {
+          const item = await tx.property.findUnique({ where: { id: linked.propertyId }, include: gallery })
+          if (item && version(item) === linked.approvedVersion) propertyId = item.id
+        }
+        if (input.intent === 'visita' && !propertyId) {
+          throw new RequestError('Não foi possível confirmar essa oferta. Atualize a página para ver outras opções.', 409)
+        }
       }
-      if (propertyId) {
+      if (input.propertyId) {
         const available = await tx.$queryRaw<{id:string}[]>`
           SELECT id FROM "Property" WHERE id = ${propertyId} AND status = 'disponivel' AND "siteVisible" FOR SHARE`
         if (!available.length) throw new RequestError('Esse imóvel não está disponível. Atualize a página para ver outras opções.', 409)

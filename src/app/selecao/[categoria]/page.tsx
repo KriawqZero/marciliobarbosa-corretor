@@ -4,15 +4,20 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Container } from '@/components/layout/container'
-import { BROKER_SIGNATURE, PROPERTY_TYPE_LABEL, SITE_NAME } from '@/lib/constants'
+import { BROKER_SIGNATURE, CITIES, PROPERTY_TYPE_LABEL, SITE_NAME } from '@/lib/constants'
+import { filterSelection, pricePattern } from '@/lib/filtros-selecao'
 import { formatPrice, isRealNeighborhood } from '@/lib/format'
-import { buildMetadata, DEFAULT_SOCIAL_IMAGE, NOINDEX_FOLLOW_ROBOTS } from '@/lib/metadata'
-import { cn } from '@/lib/utils'
+import { buildMetadata, DEFAULT_SOCIAL_IMAGE, getAbsoluteUrl, NOINDEX_FOLLOW_ROBOTS } from '@/lib/metadata'
+import { cn, slugify } from '@/lib/utils'
 import { getPublicSelection } from '@/server/divulgacao/selecao'
+import { CopiarLink } from './copiar-link'
 
 export const dynamic = 'force-dynamic'
 
-type Props = { params: Promise<{ categoria: string }> }
+type Props = {
+  params: Promise<{ categoria: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
 
 const categorias = [
   { slug: 'casas', titulo: 'Casas e apartamentos', tipos: ['casa', 'apartamento'] },
@@ -34,52 +39,111 @@ const selecao = cache(async (slug: string) => {
   return { categoria, imoveis, outras }
 })
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { categoria, imoveis } = await selecao((await params).categoria)
-  const title = `${categoria.titulo} em Corumbá e Ladário, MS`
-  const description = imoveis.length ? `Veja fotos e detalhes dos imóveis desta seleção. ${BROKER_SIGNATURE}` : BROKER_SIGNATURE
+async function resultado({ params, searchParams }: Props) {
+  const { categoria, imoveis, outras } = await selecao((await params).categoria)
+  const filtered = filterSelection(imoveis, await searchParams)
+  const path = `/selecao/${categoria.slug}`
+  const sharePath = filtered.filters.size ? `${path}?${filtered.filters}` : path
+  return { categoria, outras, total: imoveis.length, path, sharePath, ...filtered }
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { categoria, city, district, maxPrice, matches, path, sharePath } = await resultado(props)
+  const location = [district, city || 'Corumbá e Ladário', 'MS'].filter(Boolean).join(', ')
+  const title = `${categoria.titulo} em ${location}${maxPrice ? ' até ' + formatPrice(maxPrice) : ''}`
+  const description = matches.length ? `Veja fotos e detalhes dos imóveis desta seleção. ${BROKER_SIGNATURE}` : BROKER_SIGNATURE
   const social = {
     title: `${title} | ${SITE_NAME}`,
     description,
-    images: [imoveis[0]?.cover || DEFAULT_SOCIAL_IMAGE],
+    images: [matches[0]?.cover || DEFAULT_SOCIAL_IMAGE],
   }
   return buildMetadata({
-    path: `/selecao/${categoria.slug}`,
+    path,
     title,
     description,
     robots: NOINDEX_FOLLOW_ROBOTS,
-    openGraph: social,
+    openGraph: { ...social, url: getAbsoluteUrl(sharePath) },
     twitter: social,
   })
 }
 
-export default async function SelecaoPage({ params }: Props) {
-  const { categoria, imoveis, outras } = await selecao((await params).categoria)
+const field = 'mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 text-base font-normal text-azul-escuro'
+
+export default async function SelecaoPage(props: Props) {
+  const { categoria, outras, total, path, filters, source, city, districts, district, maxPrice, invalid, matches: imoveis } =
+    await resultado(props)
   const unico = imoveis.length === 1
+  const ref = `?ref=${source}`
+  const url = getAbsoluteUrl(path + ref + (filters.size ? '&' + filters : ''))
 
   return (
-    <section className="py-7 lg:py-10">
+    <section className="py-5 lg:py-10">
       <Container>
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-cinza-200 pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b border-cinza-200 pb-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-azul-medio">Corumbá e Ladário · MS</p>
-            <h1 className="mt-2 text-3xl font-bold text-azul-escuro sm:text-4xl">{categoria.titulo}</h1>
+            <p className="text-sm font-semibold text-azul-medio">Corumbá e Ladário · MS</p>
+            <h1 className="mt-1 text-3xl font-bold text-azul-escuro sm:text-4xl">{categoria.titulo}</h1>
+            <p className="mt-1 text-sm text-slate-700">{BROKER_SIGNATURE}</p>
           </div>
-          <div className="space-y-2">
-            <p className="text-sm text-slate-700">{BROKER_SIGNATURE}</p>
-            <Link href="/atendimento?ref=facebook" prefetch={false}
-              className="inline-flex min-h-11 items-center rounded-lg bg-azul-escuro px-4 py-2 text-sm font-semibold text-white hover:bg-azul-medio">
-              Pedir ajuda para escolher
+          <Link href={`/atendimento${ref}`} prefetch={false}
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-azul-medio underline underline-offset-4">
+            Pedir ajuda para escolher
+          </Link>
+        </div>
+        {total > 0 && (
+          <form key={url} role="search" aria-label="Filtrar a seleção" method="get" action={path}
+            className="mt-4 grid grid-cols-2 items-end gap-3 text-sm font-medium text-azul-escuro md:grid-cols-[1fr_1.4fr_1fr_auto]">
+            <input type="hidden" name="ref" value={source} />
+            <label className="min-w-0">Cidade
+              <select name="cidade" defaultValue={city ? slugify(city) : ''} className={field}>
+                <option value="">Todas</option>
+                {CITIES.map(name => <option key={name} value={slugify(name)}>{name}</option>)}
+              </select>
+            </label>
+            <label className="min-w-0">Bairro
+              <select name="bairro" defaultValue={district ? slugify(district) : ''} className={field}>
+                <option value="">Todos</option>
+                {districts.map(name => <option key={name} value={slugify(name)}>{name}</option>)}
+              </select>
+            </label>
+            <label className="min-w-0">Preço até (R$)
+              <input name="ate" inputMode="numeric" pattern={pricePattern} maxLength={11}
+                title="Informe o preço em reais, sem centavos. Exemplo 280.000"
+                placeholder="Sem limite" defaultValue={maxPrice?.toLocaleString('pt-BR')} className={field} />
+            </label>
+            <button className="min-h-11 cursor-pointer rounded-lg bg-azul-escuro px-4 font-semibold text-white hover:bg-azul-medio">
+              Filtrar
+            </button>
+          </form>
+        )}
+        <div className="my-2 flex flex-wrap items-center justify-between gap-x-4 text-sm">
+          <p className="inline-flex min-h-11 items-center gap-3 text-slate-700">
+            <strong>{imoveis.length} {unico ? 'imóvel' : 'imóveis'}</strong>
+            {(filters.size > 0 || invalid) && (
+              <Link href={path + ref} prefetch={false} className="inline-flex min-h-11 items-center text-azul-medio underline">
+                Limpar filtros
+              </Link>
+            )}
+          </p>
+          {imoveis.length > 0 && <CopiarLink key={url} url={url} />}
+        </div>
+        {!imoveis.length && (
+          <div className="bg-cinza-50 p-5 text-slate-700">
+            <p>{!total ? 'No momento, não há imóveis nesta seleção.' : invalid
+              ? 'Um dos filtros não está disponível. Confira a localização e o preço e tente de novo.'
+              : 'Nenhum imóvel corresponde a esses filtros. Experimente outro bairro ou uma faixa de preço maior.'}</p>
+            <Link href={`/atendimento${ref}`} prefetch={false}
+              className="inline-flex min-h-11 items-center font-semibold text-azul-medio underline">
+              Contar à equipe o que procuro
             </Link>
           </div>
-        </div>
-        {!imoveis.length && <p className="py-5 text-slate-700">No momento, não há imóveis nesta seleção.</p>}
+        )}
         <div className={cn('grid gap-6', !unico && 'sm:grid-cols-2', imoveis.length > 2 && 'lg:grid-cols-3')}>
           {imoveis.map((item, index) => {
             const local = isRealNeighborhood(item.neighborhood) ? `${item.neighborhood}, ${item.city}` : item.city
             return (
-              <Link key={item.code} href={`/imovel/${encodeURIComponent(item.slug)}?ref=facebook`} prefetch={false}
-                className={cn('group flex overflow-hidden rounded-xl border border-cinza-200 bg-white shadow-sm transition-shadow hover:shadow-md',
+              <article key={item.code}
+                className={cn('relative flex overflow-hidden rounded-xl border border-cinza-200 bg-white hover:border-azul-medio focus-within:ring-2 focus-within:ring-azul-medio',
                   unico ? 'flex-col sm:flex-row' : 'flex-col')}>
                 <div className={cn('relative aspect-4/3 overflow-hidden bg-cinza-50', unico && 'sm:w-1/2')}>
                   <Image src={item.cover} fill alt={`Imóvel ${item.code} em ${local}`}
@@ -87,17 +151,24 @@ export default async function SelecaoPage({ params }: Props) {
                     loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'}
                     className="object-cover" />
                 </div>
-                <div className={cn('flex flex-1 flex-col gap-2 p-5', unico && 'sm:justify-center sm:p-8')}>
-                  <p className="text-xs font-semibold tracking-wider text-azul-medio">Ref. {item.code}</p>
+                <div className={cn('flex flex-1 flex-col gap-2 p-4', unico && 'sm:justify-center sm:p-8')}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xl font-bold tabular-nums text-azul-escuro">{formatPrice(item.price)}</span>
+                    <span className="text-sm font-medium text-azul-medio">Ref. {item.code}</span>
+                  </div>
                   <h2 className="text-lg font-semibold leading-snug text-azul-escuro">{item.summary || local}</h2>
-                  <div className={cn('pt-3', !unico && 'mt-auto')}>
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-cinza-200 pt-3">
-                      <span className="text-xl font-bold tabular-nums text-azul-escuro">{formatPrice(item.price)}</span>
-                      <span className="text-sm font-semibold text-azul-medio group-hover:underline">Ver imóvel <span aria-hidden="true">→</span></span>
-                    </div>
+                  <div className={cn('flex flex-wrap items-center justify-between gap-2 pt-2 text-sm font-semibold', !unico && 'mt-auto')}>
+                    <Link href={`/imovel/${encodeURIComponent(item.slug)}${ref}`} prefetch={false}
+                      className="inline-flex min-h-11 items-center text-azul-medio after:absolute after:inset-0 hover:underline">
+                      Ver imóvel<span className="sr-only"> {item.code}</span>
+                    </Link>
+                    <Link href={`/atendimento${ref}&imovel=${encodeURIComponent(item.code)}&pedido=visita`} prefetch={false}
+                      className="relative inline-flex min-h-11 items-center rounded-lg bg-azul-escuro px-4 text-white hover:bg-azul-medio">
+                      Pedir visita<span className="sr-only"> ao imóvel {item.code}</span>
+                    </Link>
                   </div>
                 </div>
-              </Link>
+              </article>
             )
           })}
         </div>
@@ -107,7 +178,7 @@ export default async function SelecaoPage({ params }: Props) {
               <h2 className="text-xl font-semibold">Outras seleções</h2>
               <div className="mt-1 flex flex-wrap gap-x-5">
                 {outras.map(item => (
-                  <Link key={item.slug} href={`/selecao/${item.slug}`} prefetch={false}
+                  <Link key={item.slug} href={`/selecao/${item.slug}${ref}`} prefetch={false}
                     className="inline-flex min-h-11 items-center text-sm font-medium text-dourado-claro hover:underline focus-visible:outline-white">
                     {item.slug === 'todos' ? 'Toda a seleção' : item.titulo}
                   </Link>
@@ -115,7 +186,7 @@ export default async function SelecaoPage({ params }: Props) {
               </div>
             </div>
           )}
-          <Link href="/imoveis?ref=facebook" prefetch={false}
+          <Link href={`/imoveis${ref}`} prefetch={false}
             className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 text-sm font-semibold text-azul-escuro hover:bg-dourado-claro focus-visible:outline-white">
             Ver todos os imóveis
           </Link>
