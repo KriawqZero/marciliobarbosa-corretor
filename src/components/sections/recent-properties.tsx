@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { CatalogLink } from '@/components/shared/catalog-link'
 import { Container } from '@/components/layout/container'
 import { PropertyCard } from '@/components/property/property-card'
 import type { Property } from '@/types'
@@ -25,7 +25,7 @@ export function RecentProperties({ properties, total }: RecentPropertiesProps) {
               Os mais recentes cadastrados em Corumbá e Ladário
             </p>
           </div>
-          <Link
+          <CatalogLink
             href="/imoveis"
             className="inline-flex items-center gap-1 text-sm font-semibold text-azul-escuro underline-offset-4 hover:underline"
           >
@@ -45,7 +45,7 @@ export function RecentProperties({ properties, total }: RecentPropertiesProps) {
               <path d="M5 12h14" />
               <path d="m12 5 7 7-7 7" />
             </svg>
-          </Link>
+          </CatalogLink>
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -60,12 +60,12 @@ export function RecentProperties({ properties, total }: RecentPropertiesProps) {
 
         {restantes > 0 && (
           <div className="mt-10 text-center">
-            <Link
+            <CatalogLink
               href="/imoveis"
               className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-azul-escuro px-8 py-3.5 text-base font-semibold text-azul-escuro transition-colors hover:bg-azul-escuro hover:text-white"
             >
               Ver os {total} imóveis
-            </Link>
+            </CatalogLink>
           </div>
         )}
       </Container>

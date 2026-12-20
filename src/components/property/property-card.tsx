@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import { CatalogLink } from '@/components/shared/catalog-link'
 import type { Property } from '@/types'
 import {
   formatArea,
@@ -46,8 +46,9 @@ function AreaIcon() {
 
 export function PropertyCard({ property, source, priority = false }: PropertyCardProps) {
   return (
-    <Link
-      href={{ pathname: `/imovel/${property.slug}`, query: source ? { ref: source } : undefined }}
+    <CatalogLink
+      href={`/imovel/${property.slug}`}
+      source={source}
       className="group block overflow-hidden rounded-xl border border-cinza-200 bg-white shadow-[var(--shadow-sm)] transition-all duration-300 hover:shadow-[var(--shadow-lg)] hover:-translate-y-1"
     >
       <div className="relative aspect-4/3 overflow-hidden">
@@ -122,6 +123,6 @@ export function PropertyCard({ property, source, priority = false }: PropertyCar
           </time>
         </div>
       </div>
-    </Link>
+    </CatalogLink>
   )
 }
