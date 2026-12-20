@@ -1,6 +1,7 @@
 import { CITIES } from './constants'
-import { dedupeNeighborhoods, isRealNeighborhood, matchExistingNeighborhood } from './format'
+import { dedupeNeighborhoods, formatPrice, isRealNeighborhood, matchExistingNeighborhood } from './format'
 import { getLeadSource } from './lead-source'
+import { cities, kinds, type Qualification } from './qualificacao'
 import { slugify } from './utils'
 
 type SelectionItem = { city: string; neighborhood: string; price: number }
@@ -42,4 +43,57 @@ export function filterSelection<T extends SelectionItem>(items: T[], params: Sea
   if (district) filters.set('bairro', slugify(district))
   if (maxPrice) filters.set('ate', String(maxPrice))
   return { source, city, district, districts, maxPrice, invalid, matches, filters }
+}
+
+export type SearchPreferences = Pick<Qualification, 'city' | 'kind' | 'budget'> & {
+  criteria?: string
+  maxPrice?: number
+  districtCodes?: string[]
+}
+
+// Evita levar números com tamanho de telefone para o atendimento.
+const normalizedPrice = /^[1-9]\d{0,6}$/
+function validDistrictSlug(slug: string) {
+  return /^[a-z0-9-]{1,80}$/.test(slug) && slug.replace(/\D/g, '').length < 8
+}
+
+export function selectionHelpHref(selection: ReturnType<typeof filterSelection>, kind?: string) {
+  const params = new URLSearchParams({ ref: selection.source })
+  if (kind && Object.hasOwn(kinds, kind)) params.set('tipo', kind)
+  const { city, district, maxPrice } = selection
+  if (city) params.set('cidade', slugify(city))
+  if (district && validDistrictSlug(slugify(district))) params.set('bairro', slugify(district))
+  if (maxPrice && normalizedPrice.test(String(maxPrice))) params.set('ate', String(maxPrice))
+  return '/atendimento?' + params
+}
+
+// Reconstruir apenas preferências editáveis de valores conhecidos. Nunca
+// preencher uma mensagem com texto recebido diretamente pela URL.
+export function searchPreferences(params: SearchParams, items: (SelectionItem & { code: string; type: string })[]): SearchPreferences {
+  const preferences: SearchPreferences = {}
+  const criteria: string[] = []
+  if (typeof params.cidade === 'string' && Object.hasOwn(cities, params.cidade)) {
+    preferences.city = params.cidade as keyof typeof cities
+  }
+  if (typeof params.tipo === 'string' && Object.hasOwn(kinds, params.tipo)) {
+    preferences.kind = params.tipo as keyof typeof kinds
+  }
+  if (typeof params.bairro === 'string' && validDistrictSlug(params.bairro)) {
+    const options = items.filter(item => !preferences.kind || item.type === preferences.kind)
+    const { district, matches } = filterSelection(options, { bairro: params.bairro })
+    if (district) {
+      criteria.push('Tenho interesse no bairro ' + district + '.')
+      preferences.districtCodes = matches.map(item => item.code)
+    }
+  }
+  if (typeof params.ate === 'string' && normalizedPrice.test(params.ate)) {
+    // As outras faixas de qualificação introduziriam um mínimo não informado.
+    if (params.ate === '150000') preferences.budget = 'ate150'
+    else {
+      preferences.maxPrice = Number(params.ate)
+      criteria.push('Meu limite é ' + formatPrice(preferences.maxPrice) + '.')
+    }
+  }
+  if (criteria.length) preferences.criteria = criteria.join(' ')
+  return preferences
 }

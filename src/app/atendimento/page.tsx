@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Container } from '@/components/layout/container'
 import { LeadRequest } from '@/components/leads/lead-request'
 import { BROKER_SIGNATURE } from '@/lib/constants'
+import { searchPreferences } from '@/lib/filtros-selecao'
 import { getLeadSource } from '@/lib/lead-source'
 import { formatPrice } from '@/lib/format'
 import { getPublicSelection } from '@/server/divulgacao/selecao'
@@ -28,8 +29,11 @@ export default async function AtendimentoPage({ searchParams }: Props) {
   const source = getLeadSource(params.ref, params.utm_source)
   const reference = typeof params.imovel === 'string' && /^MB(?:\d{2}|[0-9A-F]{12})$/i.test(params.imovel)
     ? params.imovel.toUpperCase() : undefined
-  const item = reference ? (await getPublicSelection().catch(() => [])).find(i => i.code === reference) : undefined
+  const items = reference || typeof params.bairro === 'string' ? await getPublicSelection().catch(() => []) : []
+  const item = reference ? items.find(i => i.code === reference) : undefined
   const visit = params.pedido === 'visita'
+  const manualVisit = visit && params.imovel === undefined
+  const preferences = searchPreferences(params, items)
   const ref = source ? '?ref=' + source : ''
 
   return (
@@ -51,13 +55,15 @@ export default async function AtendimentoPage({ searchParams }: Props) {
             </article>
           ) : (
             <p className="mt-3 leading-relaxed text-slate-700">
-              {reference || visit ? 'Não foi possível confirmar essa oferta. Conte o que procura para receber outras opções.' : description}
+              {manualVisit ? 'Informe a referência do anúncio para pedir uma visita. A equipe vai confirmar o horário com você.' :
+                params.imovel !== undefined ? 'Não foi possível confirmar essa oferta. Conte o que procura para receber outras opções.' : description}
             </p>
           )}
           {item ? (
             <LeadRequest key={item.code + String(visit)} context="selection" reference={item.code} visit={visit} />
           ) : (
-            <LeadRequest key="general" context="triage" />
+            <LeadRequest key={JSON.stringify([manualVisit, preferences])} context="triage"
+              visit={manualVisit} preferences={preferences} />
           )}
 
           <nav aria-label="Outras formas de atendimento" className="mt-5 flex flex-wrap gap-x-6 text-sm font-semibold text-azul-medio">

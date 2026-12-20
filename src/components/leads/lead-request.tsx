@@ -8,13 +8,14 @@ import { getLeadSource } from '@/lib/lead-source'
 import { BROKER_PHONE_DISPLAY, BROKER_PHONE_TEL } from '@/lib/constants'
 import { formatPrice } from '@/lib/format'
 import { budgets, cities, kinds, timeframes } from '@/lib/qualificacao'
+import type { SearchPreferences } from '@/lib/filtros-selecao'
 
 type Intent = 'visita' | 'duvida' | 'busca' | 'anunciar'
 type Match = { code: string; title: string; href: string; price: number }
 type Props =
   | { context: 'property'; propertyId: string }
   | { context: 'contact'; test: boolean }
-  | { context: 'triage' }
+  | { context: 'triage'; preferences?: SearchPreferences; visit?: boolean }
   | { context: 'selection'; reference: string; visit: boolean }
   | { context: 'search' | 'unavailable'; criteria: string }
 
@@ -27,11 +28,11 @@ const fieldStyle = 'mt-1 block min-h-12 w-full rounded-lg border border-cinza-20
 const labelStyle = 'block text-sm font-medium text-cinza-900'
 const hours = 'De segunda a sexta, das 7h às 17h, e aos sábados, das 7h às 12h, no horário de MS.'
 
-function Choice({ name, label, options }: { name: string; label: string; options: Record<string, string> }) {
+function Choice({ name, label, options, initial }: { name: string; label: string; options: Record<string, string>; initial?: string }) {
   return (
     <label className={labelStyle}>
       {label}
-      <select className={fieldStyle} name={name}>
+      <select className={fieldStyle} name={name} defaultValue={initial ?? ''}>
         <option value="">Em aberto</option>
         {Object.entries(options).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
       </select>
@@ -39,12 +40,12 @@ function Choice({ name, label, options }: { name: string; label: string; options
   )
 }
 
-function Interests({ intent, property }: { intent: Intent; property: boolean }) {
+function Interests({ intent, property, preferences }: { intent: Intent; property: boolean; preferences?: SearchPreferences }) {
   const fields = (
     <div className="grid gap-3 sm:grid-cols-2">
-      <Choice name="city" label="Cidade" options={cities} />
-      <Choice name="kind" label="Tipo de imóvel" options={kinds} />
-      {intent !== 'anunciar' && <Choice name="budget" label="Faixa de preço" options={budgets} />}
+      <Choice name="city" label="Cidade" options={cities} initial={preferences?.city} />
+      <Choice name="kind" label="Tipo de imóvel" options={kinds} initial={preferences?.kind} />
+      {intent !== 'anunciar' && <Choice name="budget" label="Faixa de preço" options={budgets} initial={preferences?.budget} />}
       <Choice name="timeframe" label={intent === 'anunciar' ? 'Quando pretende anunciar?' : 'Qual é o seu prazo?'} options={timeframes} />
     </div>
   )
@@ -114,8 +115,10 @@ function RequestForm(props: Props & { source: string }) {
   const triage = props.context === 'triage'
   const qualify = triage || selected || (onProperty && props.source !== 'site')
   const [intent, setIntent] = useState<Intent | null>(
-    selected ? (props.visit ? 'visita' : 'duvida') : onContact ? 'duvida' : onProperty ? null : 'busca'
+    selected ? (props.visit ? 'visita' : 'duvida') : onContact ? 'duvida' : onProperty ? null :
+      triage && props.visit ? 'visita' : 'busca'
   )
+  const preferences = triage && intent !== 'anunciar' ? props.preferences : undefined
   const [phone, setPhone] = useState(true)
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
@@ -146,8 +149,10 @@ function RequestForm(props: Props & { source: string }) {
     }
 
     const reference = selected ? props.reference : read('reference').toUpperCase()
-    if (reference && !/^MB(?:\d{2}|[0-9A-F]{12})$/.test(reference)) {
-      setError('Confira a referência do anúncio, como MB14, ou deixe em branco.')
+    const needsReference = triage && intent === 'visita'
+    if ((needsReference || reference) && !/^MB(?:\d{2}|[0-9A-F]{12})$/.test(reference)) {
+      setError(needsReference ? 'Para pedir uma visita, informe o código do imóvel, como MB14.' :
+        'Confira a referência do anúncio, como MB14, ou deixe em branco.')
       return
     }
     const qualification = Object.fromEntries(
@@ -189,7 +194,14 @@ function RequestForm(props: Props & { source: string }) {
         return
       }
       request.current = null
-      if (!test && Array.isArray(body.matches)) setMatches(body.matches)
+      if (!test && Array.isArray(body.matches)) {
+        // O servidor conhece as faixas, mas não o bairro e o teto exato da mensagem.
+        const keepFilters = !reference && preferences?.criteria && fields.message?.startsWith(preferences.criteria)
+        setMatches(keepFilters ? body.matches.filter((match: Match) =>
+          (!preferences.maxPrice || match.price <= preferences.maxPrice) &&
+          (!preferences.districtCodes || preferences.districtCodes.includes(match.code))
+        ) : body.matches)
+      }
       setProtocol(body.protocol)
     } catch {
       setError('Não foi possível confirmar o recebimento. Verifique a conexão e tente novamente.')
@@ -267,16 +279,20 @@ function RequestForm(props: Props & { source: string }) {
             <div className={triage && intent !== 'anunciar' ? 'grid gap-3 sm:grid-cols-2' : ''}>
               <label className={labelStyle}>
                 {triage ? 'Seu objetivo' : 'Como podemos ajudar?'}
-                <select name="intent" value={intent ?? ''} onChange={e => setIntent(e.target.value as Intent)} className={fieldStyle}>
+                <select name="intent" value={intent ?? ''} onChange={e => {
+                  setIntent(e.target.value as Intent)
+                  setError('')
+                }} className={fieldStyle}>
                   <option value="duvida">Tirar uma dúvida</option>
                   <option value="busca">Encontrar um imóvel</option>
+                  {triage && <option value="visita">Quero visitar um imóvel</option>}
                   <option value="anunciar">Anunciar meu imóvel</option>
                 </select>
               </label>
               {triage && intent !== 'anunciar' && (
                 <label className={labelStyle}>
-                  Referência do anúncio <span className="font-normal text-cinza-600">(opcional)</span>
-                  <input name="reference" autoComplete="off" autoCapitalize="characters" maxLength={14} placeholder="Ex. MB14"
+                  Referência do anúncio <span className="font-normal text-cinza-600">{intent === 'visita' ? '(obrigatória)' : '(opcional)'}</span>
+                  <input name="reference" required={intent === 'visita'} autoComplete="off" autoCapitalize="characters" maxLength={14} placeholder="Ex. MB14"
                     className={fieldStyle} />
                 </label>
               )}
@@ -291,7 +307,8 @@ function RequestForm(props: Props & { source: string }) {
                   Conte o que procura para receber uma sugestão da equipe. Este pedido vale apenas para esta busca.
                 </p>
               )}
-              {qualify && <Interests intent={intent} property={onProperty} />}
+              {qualify && <Interests key={preferences?.city || preferences?.kind ? 'prefilled' : 'open'} intent={intent}
+                property={onProperty} preferences={preferences} />}
               <label className={labelStyle}>
                 Primeiro nome
                 <input name="name" required minLength={2} maxLength={80} autoComplete="given-name" className={fieldStyle} />
@@ -333,11 +350,12 @@ function RequestForm(props: Props & { source: string }) {
                   className={fieldStyle}
                   maxLength={1000}
                   rows={3}
-                  defaultValue={'criteria' in props ? props.criteria : ''}
-                  placeholder={triage ? 'Informe o bairro ou conte o que é importante para você.' :
+                  key={preferences?.criteria ? 'prefilled' : 'open'}
+                  defaultValue={'criteria' in props ? props.criteria : preferences?.criteria ?? ''}
+                  placeholder={intent === 'visita' ? 'Quais dias seriam melhores para a visita?' :
                     intent === 'anunciar' ? 'Qual é o tipo, a cidade e o bairro do imóvel?' :
-                    intent === 'busca' ? 'Cidade, bairro, tipo de imóvel e faixa de preço' :
-                      intent === 'visita' ? 'Quais dias seriam melhores para a visita?' : 'O que gostaria de saber?'}
+                    triage ? 'Informe o bairro ou conte o que é importante para você.' :
+                      intent === 'busca' ? 'Cidade, bairro, tipo de imóvel e faixa de preço' : 'O que gostaria de saber?'}
                 />
               </label>
               <input type="text" name="website" tabIndex={-1} autoComplete="off" hidden aria-hidden="true" />

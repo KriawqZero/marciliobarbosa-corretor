@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Container } from '@/components/layout/container'
 import { BROKER_SIGNATURE, CITIES, PROPERTY_TYPE_LABEL, SITE_NAME } from '@/lib/constants'
-import { filterSelection, pricePattern } from '@/lib/filtros-selecao'
+import { filterSelection, pricePattern, selectionHelpHref } from '@/lib/filtros-selecao'
 import { formatPrice, isRealNeighborhood } from '@/lib/format'
 import { buildMetadata, DEFAULT_SOCIAL_IMAGE, getAbsoluteUrl, NOINDEX_FOLLOW_ROBOTS } from '@/lib/metadata'
 import { cn, slugify } from '@/lib/utils'
@@ -44,7 +44,10 @@ async function resultado({ params, searchParams }: Props) {
   const filtered = filterSelection(imoveis, await searchParams)
   const path = `/selecao/${categoria.slug}`
   const sharePath = filtered.filters.size ? `${path}?${filtered.filters}` : path
-  return { categoria, outras, total: imoveis.length, path, sharePath, ...filtered }
+  const tipos = categoria.tipos.length === 1 ? categoria.tipos : [...new Set(imoveis.map(item => item.type))]
+  const tipo = categoria.slug !== 'todos' && tipos.length === 1 ? tipos[0] : undefined
+  const helpHref = selectionHelpHref(filtered, tipo)
+  return { categoria, outras, total: imoveis.length, path, sharePath, helpHref, ...filtered }
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -70,7 +73,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 const field = 'mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 text-base font-normal text-azul-escuro'
 
 export default async function SelecaoPage(props: Props) {
-  const { categoria, outras, total, path, filters, source, city, districts, district, maxPrice, invalid, matches: imoveis } =
+  const { categoria, outras, total, path, helpHref, filters, source, city, districts, district, maxPrice, invalid, matches: imoveis } =
     await resultado(props)
   const unico = imoveis.length === 1
   const ref = `?ref=${source}`
@@ -85,7 +88,7 @@ export default async function SelecaoPage(props: Props) {
             <h1 className="mt-1 text-3xl font-bold text-azul-escuro sm:text-4xl">{categoria.titulo}</h1>
             <p className="mt-1 text-sm text-slate-700">{BROKER_SIGNATURE}</p>
           </div>
-          <Link href={`/atendimento${ref}`} prefetch={false}
+          <Link href={helpHref} prefetch={false}
             className="inline-flex min-h-11 items-center text-sm font-semibold text-azul-medio underline underline-offset-4">
             Pedir ajuda para escolher
           </Link>
@@ -132,7 +135,7 @@ export default async function SelecaoPage(props: Props) {
             <p>{!total ? 'No momento, não há imóveis nesta seleção.' : invalid
               ? 'Um dos filtros não está disponível. Confira a localização e o preço e tente de novo.'
               : 'Nenhum imóvel corresponde a esses filtros. Experimente outro bairro ou uma faixa de preço maior.'}</p>
-            <Link href={`/atendimento${ref}`} prefetch={false}
+            <Link href={helpHref} prefetch={false}
               className="inline-flex min-h-11 items-center font-semibold text-azul-medio underline">
               Contar à equipe o que procuro
             </Link>
