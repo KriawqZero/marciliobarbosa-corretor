@@ -320,6 +320,11 @@ export default async function ImovelPage({ params }: PageProps) {
                 >
                   Ver mais {TYPE_PLURAL[property.type]}
                 </Link>
+                <span className="text-cinza-600">·</span>
+                <Link href="/guia-de-visita" prefetch={false}
+                  className="font-medium text-azul-escuro underline-offset-4 hover:underline">
+                  O que conferir na visita
+                </Link>
               </p>
             </div>
           </div>

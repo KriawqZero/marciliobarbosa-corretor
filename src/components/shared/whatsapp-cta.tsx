@@ -11,8 +11,9 @@ import { getWhatsAppLink } from '@/lib/whatsapp'
 /// imóvel, e o flutuante mandava o texto genérico. Quem tocasse no botão errado
 /// abria uma conversa em que o corretor não sabe de qual imóvel se trata.
 ///
-/// Some também no contato, onde a página inteira é o CTA.
-const ROTAS_COM_CTA_PROPRIO = [/^\/gestao/, /^\/imovel\//, /^\/contato$/]
+/// Em seleções e formulários, o flutuante pode cobrir o pedido de visita
+/// e as preferências. O WhatsApp continua disponível no contato e rodapé.
+const ROTAS_COM_CTA_PROPRIO = [/^\/gestao/, /^\/imovel\//, /^\/contato$/, /^\/atendimento$/, /^\/selecao\//, /^\/guia-de-visita$/]
 
 export function WhatsAppCTA() {
   const pathname = usePathname()
