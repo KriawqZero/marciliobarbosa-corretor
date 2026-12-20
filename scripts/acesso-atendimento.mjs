@@ -24,7 +24,7 @@ try {
       VALUES ($1,$2,$3,$4)
       ON CONFLICT (role) DO UPDATE SET "inviteHash"=$3, "inviteUntil"=$4
       WHERE "LeadAccess"."userId" IS NULL AND NOT "LeadAccess".disabled
-      RETURNING id`, [randomUUID(), role, digest, until])
+      RETURNING id`, [randomUUID(), role, digest, until.toISOString()])
     if (!saved.rowCount) throw new Error('Acesso já ativado ou bloqueado. Nenhuma alteração.')
     await mkdir(directory, { recursive: true, mode: 0o700 })
     const file = resolve(directory, role + '-' + Date.now() + '.txt')

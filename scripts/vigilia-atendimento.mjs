@@ -27,7 +27,7 @@ async function report() {
     await db.query("SET LOCAL TIME ZONE 'UTC'")
     const { rows: [triagem] } = await db.query(`
       SELECT enabled AND NOT disabled AS aberta, "userId" IS NOT NULL AS ativada,
-        "inviteUntil" AS "validadeConvite"
+        "inviteUntil" AT TIME ZONE 'UTC' AS "validadeConvite"
       FROM "LeadAccess" WHERE role = 'atendimento'`)
     const { rows: [fila] } = await db.query(`
       SELECT count(*)::int AS abertos,
@@ -37,7 +37,7 @@ async function report() {
         count(*) FILTER (WHERE "firstReplyAt" IS NULL AND intent='visita')::int AS visitas,
         count(*) FILTER (WHERE "firstReplyAt" IS NULL AND qualification->>'timeframe'='agora')::int AS urgentes,
         count(*) FILTER (WHERE source IN ('facebook','messenger','marketplace'))::int AS "viaFacebook",
-        max("createdAt") AS ultimo, min("nextAt") AS "proximoRetorno"
+        max("createdAt") AT TIME ZONE 'UTC' AS ultimo, min("nextAt") AT TIME ZONE 'UTC' AS "proximoRetorno"
       FROM "Lead" WHERE NOT test AND "privateIntake" AND "handoffAt" IS NULL
       AND stage NOT IN ('fechado','encerrado')`)
     const { rows: [carteira] } = await db.query(`
@@ -49,7 +49,7 @@ async function report() {
         FROM "Promotion" p LEFT JOIN "Property" i ON i.id=p."propertyId"
       )
       SELECT count(*) FILTER (WHERE vigente)::int AS vigentes,
-        min("expiresAt") FILTER (WHERE vigente) AS "primeiroVencimento",
+        min("expiresAt") FILTER (WHERE vigente) AT TIME ZONE 'UTC' AS "primeiroVencimento",
         count(*) FILTER (WHERE publicada AND vigente IS NOT TRUE)::int AS "conferirRetirada"
       FROM campanha`)
     return { triagem: triagem ?? null, fila, carteira }
