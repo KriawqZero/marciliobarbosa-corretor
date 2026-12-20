@@ -4,6 +4,7 @@ import { requirePrisma } from '@/lib/prisma'
 import { leadSources as sources } from '@/lib/lead-source'
 import { BROKER_OPENING_HOURS } from '@/lib/constants'
 import { RequestError, isEmail } from './http'
+import { qualification } from './qualification'
 import { emailAlerts } from './notify'
 
 const intents = { visita: 'Quero visitar o imóvel.', duvida: 'Gostaria de tirar uma dúvida.',
@@ -13,11 +14,13 @@ export const paused = () => process.env.LEAD_INTAKE_DISABLED === '1'
 
 export async function accepting() {
   if (paused()) return false
-  const access = await requirePrisma().leadAccess.findFirst({
-    where: { role: 'corretor', enabled: true, disabled: false, userId: { not: null } },
-    select: { id: true },
+  // Uma triagem pausada ou bloqueada nunca redireciona pedidos ao corretor.
+  const accounts = await requirePrisma().leadAccess.findMany({
+    where: { role: { in: ['atendimento', 'corretor'] } },
+    select: { role: true, enabled: true, disabled: true, userId: true },
   })
-  return !!access
+  const owner = accounts.find(a => a.role === 'atendimento') ?? accounts[0]
+  return !!owner && !owner.disabled && owner.enabled && (owner.role === 'atendimento' || !!owner.userId)
 }
 
 function field(value: unknown, max: number) {
@@ -57,7 +60,9 @@ export function validate(data: Record<string, unknown>) {
   } else if (!email || !isEmail(email)) {
     throw new RequestError('Informe um e-mail válido para o retorno.')
   }
-  return { name, requestId, phone, email, intent, period, propertyId, source: sources.has(source) ? source : 'site',
+  const preferences = qualification(data.qualification)
+  if (preferences?.reference && (propertyId || intent === 'anunciar')) throw new RequestError('Confira a referência do anúncio.')
+  return { ...(preferences && { qualification: preferences }), name, requestId, phone, email, intent, period, propertyId, source: sources.has(source) ? source : 'site',
     message: message || intents[intent as keyof typeof intents] }
 }
 
@@ -99,20 +104,32 @@ export async function receive(input: ReturnType<typeof validate>, test: boolean)
   try {
     return await db.$transaction(async tx => {
       // A pausa e os envios concorrentes respeitam a ordem de gravação no banco.
-      const [owner] = await tx.$queryRaw<{id:string, enabled:boolean}[]>`
-        SELECT id, enabled FROM "LeadAccess" WHERE role = 'corretor'
-        AND NOT disabled AND "userId" IS NOT NULL FOR SHARE`
-      if (!owner || (!test && !owner.enabled)) throw closed()
-      if (input.propertyId) {
+      const accounts = await tx.$queryRaw<{id:string, role:string, enabled:boolean, disabled:boolean, userId:string|null}[]>`
+        SELECT id, role, enabled, disabled, "userId" FROM "LeadAccess"
+        WHERE role IN ('corretor', 'atendimento') ORDER BY role FOR SHARE`
+      const owner = (!test && accounts.find(a => a.role === 'atendimento')) || accounts.find(a => a.role === 'corretor')
+      const privateIntake = owner?.role === 'atendimento'
+      if (!owner || owner.disabled || (!privateIntake && !owner.userId) || (!test && !owner.enabled)) throw closed()
+      let propertyId = input.propertyId
+      if (input.qualification?.reference) {
+        // A referência é fornecida pelo visitante. Nunca confirmar a existência de rascunhos.
+        const linked = await tx.promotion.findUnique({
+          where: { code: input.qualification.reference },
+          select: { propertyId: true, approvedForRelease: true, paused: true, expiresAt: true, channels: true },
+        })
+        if (linked?.approvedForRelease && !linked.paused && linked.expiresAt && linked.expiresAt > new Date() &&
+          linked.channels.includes('facebook') && process.env.PROMOTION_DISABLED !== '1') propertyId = linked.propertyId
+      }
+      if (propertyId) {
         const available = await tx.$queryRaw<{id:string}[]>`
-          SELECT id FROM "Property" WHERE id = ${input.propertyId} AND status = 'disponivel' AND "siteVisible" FOR SHARE`
+          SELECT id FROM "Property" WHERE id = ${propertyId} AND status = 'disponivel' AND "siteVisible" FOR SHARE`
         if (!available.length) throw new RequestError('Esse imóvel não está disponível. Atualize a página para ver outras opções.', 409)
       }
       const protocol = (test ? 'TESTE-' : 'MB-') + randomBytes(6).toString('hex').toUpperCase()
       await tx.lead.create({
-        data: { ...input, protocol, ownerId: owner.id, test, nextAt: nextDeadline(input.period),
+        data: { ...input, propertyId, privateIntake, protocol, ownerId: owner.id, test, nextAt: nextDeadline(input.period),
           history: { create: { stage: 'novo' } },
-          ...(!test && emailAlerts() ? { alert: { create: {} } } : {}) },
+          ...(!privateIntake && !test && emailAlerts() ? { alert: { create: {} } } : {}) },
         select: { id: true },
       })
       return { protocol, created: true }

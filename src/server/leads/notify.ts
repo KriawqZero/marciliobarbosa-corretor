@@ -9,9 +9,12 @@ export const emailAlerts = () => Boolean(process.env.LEAD_EMAIL_ENABLED === '1' 
 export async function deliverAlerts() {
   if (!emailAlerts()) return
   const db = requirePrisma()
+  const since = new Date(Date.now() - 23 * 3600_000)
   const pending = await db.leadAlert.findMany({
     where: { sentAt: null, dueAt: { lte: new Date() }, attempts: { lt: 5 },
-      lead: { test: false, stage: 'novo', createdAt: { gt: new Date(Date.now() - 23 * 3600_000) } } },
+      lead: { test: false, stage: 'novo', OR: [
+        { privateIntake: false, createdAt: { gt: since } }, { handoffAt: { gt: since } },
+      ] } },
     orderBy: { dueAt: 'asc' }, take: 3,
   })
   for (const job of pending) {

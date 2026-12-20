@@ -17,7 +17,8 @@ type FiltroPrincipal = keyof typeof filtros
 type Filtro = FiltroPrincipal | 'testes'
 
 type Resumo = {
-  role: 'corretor' | 'operacao'
+  role: 'corretor' | 'operacao' | 'atendimento'
+  desk: 'triagem' | 'destino' | 'legado' | 'metricas'
   enabled: boolean
   emailAlerts: boolean
   counts: Record<Exclude<FiltroPrincipal, 'todos'> | 'total', number> & { testes?: number }
@@ -89,7 +90,8 @@ export function Fila({ divulgacao }: { divulgacao: boolean }) {
       setData(result)
       setNow(Date.now())
       setLoadError('')
-      if (result.role !== 'corretor') setSelected(null)
+      if (result.desk === 'metricas') setSelected(null)
+      else setSelected(previous => previous && result.items.some(item => item.id === previous.id) ? previous : null)
     } catch (cause) {
       if (id === requestId.current) setLoadError(mensagem(cause))
     }
@@ -162,6 +164,9 @@ export function Fila({ divulgacao }: { divulgacao: boolean }) {
   }
 
   const corretor = data?.role === 'corretor'
+  const triagem = data?.desk === 'triagem'
+  const controlaEntrada = triagem || (corretor && data?.desk === 'legado')
+  const podeAtender = !!data && data.desk !== 'metricas' && data.role !== 'operacao'
   const current = data?.items.find(item => item.id === selected?.id)
 
   return (
@@ -170,12 +175,13 @@ export function Fila({ divulgacao }: { divulgacao: boolean }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-azul-medio">
-              {data ? corretor ? 'Corretor' : 'Operação' : 'Área privada'}
+              {data ? triagem ? 'Triagem' : corretor ? 'Corretor' : 'Operação' : 'Área privada'}
             </p>
             <h1 className="mt-1 text-3xl font-bold text-azul-escuro sm:text-4xl">Atendimentos</h1>
           </div>
-          <div className="flex gap-2">
-            {divulgacao && <Link className={botao} href="/gestao/divulgacao">Divulgação</Link>}
+          <div className="flex flex-wrap gap-2">
+            {divulgacao && (corretor || data?.role === 'operacao') &&
+              <Link className={cn(botao, 'inline-flex items-center')} href="/gestao/divulgacao">Divulgação</Link>}
             <button className={botao} disabled={busy} onClick={() => refresh()}>Atualizar</button>
             <button className={botao} disabled={busy} onClick={sair}>Sair</button>
           </div>
@@ -197,15 +203,24 @@ export function Fila({ divulgacao }: { divulgacao: boolean }) {
                   {data.enabled ? 'Formulários abertos' : 'Formulários pausados'}
                 </p>
                 <p className="mt-1 text-sm text-slate-600">
-                  {corretor
-                    ? data.emailAlerts ? 'Avisos por e-mail configurados. Confira também esta fila.' : 'Sem alertas por e-mail. Confira a fila para acompanhar os pedidos.'
+                  {triagem ? 'Os pedidos do site chegam primeiro a você. Assuma o atendimento e registre a resposta antes de repassar ao corretor.'
+                    : data.desk === 'destino' ? 'A equipe faz a triagem. Os novos contatos aparecem aqui quando ela repassa o atendimento.'
+                    : corretor ? data.emailAlerts ? 'Avisos por e-mail configurados. Confira também esta fila.' : 'Sem alertas por e-mail. Confira a fila para acompanhar os pedidos.'
                     : 'Seu acesso mostra somente números consolidados, sem dados dos clientes.'}
                 </p>
+                {triagem && (
+                  <p className="mt-2 text-sm text-slate-600">
+                    Assuma as conversas do Messenger na{' '}
+                    <a href="https://www.facebook.com/profile.php?id=61597945374188" target="_blank" rel="noreferrer"
+                      className="font-semibold text-azul-medio underline underline-offset-4">Página do Facebook</a>.
+                    {' '}Registrar o atendimento aqui não envia mensagens.
+                  </p>
+                )}
               </div>
-              {corretor && (
+              {(controlaEntrada || (corretor && !data.enabled)) && (
                 <div className="flex flex-wrap items-center gap-2">
-                  {!data.enabled && <Link href="/contato?teste=1" target="_blank" rel="noreferrer" className={cn(botao, 'inline-flex items-center')}>Testar formulário</Link>}
-                  <button
+                  {corretor && !data.enabled && <Link href="/contato?teste=1" target="_blank" rel="noreferrer" className={cn(botao, 'inline-flex items-center')}>Testar formulário</Link>}
+                  {controlaEntrada && <button
                     className={data.enabled ? botao : destaque} disabled={busy}
                     onClick={() => {
                       const confirmar = data.enabled
@@ -217,7 +232,7 @@ export function Fila({ divulgacao }: { divulgacao: boolean }) {
                     }}
                   >
                     {data.enabled ? 'Pausar captação' : 'Abrir formulários'}
-                  </button>
+                  </button>}
                 </div>
               )}
             </div>
@@ -226,7 +241,7 @@ export function Fila({ divulgacao }: { divulgacao: boolean }) {
               <div className="grid grid-cols-3 gap-1.5 min-[540px]:grid-cols-5 sm:gap-3">
                 {Object.entries(filtros).map(([key, label]) => {
                   const number = data.counts[key === 'todos' ? 'total' : key as Exclude<FiltroPrincipal, 'todos'>]
-                  const active = corretor && filter === key
+                  const active = podeAtender && filter === key
                   const atrasado = key === 'atrasados' && number > 0
                   const style = cn('rounded-xl border px-2 py-3 text-left sm:px-4',
                     active ? 'border-azul-escuro bg-azul-escuro text-white' :
@@ -237,7 +252,7 @@ export function Fila({ divulgacao }: { divulgacao: boolean }) {
                       <span className="text-xs font-medium sm:text-sm">{label}</span>
                     </>
                   )
-                  return corretor ? (
+                  return podeAtender ? (
                     <button key={key} className={cn(style, 'cursor-pointer hover:shadow-sm')} disabled={busy}
                       aria-pressed={active} onClick={() => navigate(key as Filtro, 1)}>
                       {content}
@@ -262,7 +277,7 @@ export function Fila({ divulgacao }: { divulgacao: boolean }) {
             </nav>
             {error && !selected && <p role="alert" className="text-sm text-vermelho">{error}</p>}
 
-            {corretor && (
+            {podeAtender && (
               <div className="grid items-start gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                 <div className={cn('min-w-0', selected && 'hidden md:block')}>
                   <div className="divide-y divide-cinza-200 overflow-hidden rounded-xl border border-cinza-200 bg-white">
@@ -274,6 +289,9 @@ export function Fila({ divulgacao }: { divulgacao: boolean }) {
                           item.id === selected?.id ? 'border-l-dourado bg-amber-50/60' : 'border-l-transparent')}>
                         <Prazo item={item} now={now} />
                         <span className="mt-1 block break-words font-semibold text-azul-escuro">{item.test && 'Teste · '}{item.name}</span>
+                        {item.priority && <span className="mt-1 block text-xs font-medium text-azul-medio">
+                          {item.priority}{item.qualification?.reference && ' · ' + item.qualification.reference}
+                        </span>}
                         <span className="mt-1 line-clamp-2 break-words text-sm text-slate-600">{item.property?.title || item.message}</span>
                       </button>
                     ))}
@@ -298,7 +316,10 @@ export function Fila({ divulgacao }: { divulgacao: boolean }) {
                         </div>
                       )}
                       <Detalhes key={`${selected.id}-${selected.version}`}
-                        item={{ ...selected, property: current?.property ?? null }} now={now} busy={busy}
+                        item={{ ...selected, property: current?.property ?? null }} now={now}
+                        busy={busy || current?.version !== selected.version}
+                        onHandoff={triagem ? note => change(`/api/leads/${selected.id}`, 'PATCH',
+                          { action: 'repassar', version: selected.version, note }, 'Pedido repassado. O corretor já pode consultar o contato e o histórico.') : undefined}
                         onSave={body => change(`/api/leads/${selected.id}`, 'PATCH', { ...body, version: selected.version }, 'Atendimento salvo.')} />
                     </>
                   ) : (

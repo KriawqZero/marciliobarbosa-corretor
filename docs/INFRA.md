@@ -125,7 +125,14 @@ As páginas `/contato`, `/imovel/[slug]`, `/imoveis` e `/imoveis/[categoria]`
 consultam `GET /api/leads/status` separadamente no navegador. O estado é
 privado e sem cache. O POST também consulta o estado no servidor. A gestão
 e as solicitações do cliente não invalidam o catálogo nem alteram mídia.
-O aplicativo móvel continua lendo a resposta histórica do GET com Bearer.
+A migração aditiva `20261219235500_triagem` precede a versão que inclui
+`/atendimento` e o link em `/selecao/[categoria]`. O POST de `/api/leads`
+aceita `qualification` opcional e pode devolver `matches` com o protocolo.
+O modelo Lead ganhou `qualification`, `privateIntake` e `handoffAt`. A fila em
+`/api/gestao/fila` respeita o perfil. O PATCH em `/api/leads/[id]` aceita
+`action=repassar` com versão e nota opcional. O GET com Bearer e as estatísticas
+do aplicativo excluem pedidos privados antes do repasse. Preserve esses filtros
+em qualquer reversão. O site não depende de um processo local para receber pedidos.
 
 O [guia de atendimento](ATENDIMENTO.md) cobre ativação, variáveis opcionais,
 verificações, revogação e retorno à versão conciliada.

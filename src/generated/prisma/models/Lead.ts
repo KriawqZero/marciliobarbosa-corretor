@@ -43,6 +43,8 @@ export type LeadMinAggregateOutputType = {
   channel: $Enums.LeadChannel | null
   propertyId: string | null
   createdAt: Date | null
+  privateIntake: boolean | null
+  handoffAt: Date | null
   protocol: string | null
   requestId: string | null
   source: string | null
@@ -65,6 +67,8 @@ export type LeadMaxAggregateOutputType = {
   channel: $Enums.LeadChannel | null
   propertyId: string | null
   createdAt: Date | null
+  privateIntake: boolean | null
+  handoffAt: Date | null
   protocol: string | null
   requestId: string | null
   source: string | null
@@ -87,6 +91,9 @@ export type LeadCountAggregateOutputType = {
   channel: number
   propertyId: number
   createdAt: number
+  qualification: number
+  privateIntake: number
+  handoffAt: number
   protocol: number
   requestId: number
   source: number
@@ -119,6 +126,8 @@ export type LeadMinAggregateInputType = {
   channel?: true
   propertyId?: true
   createdAt?: true
+  privateIntake?: true
+  handoffAt?: true
   protocol?: true
   requestId?: true
   source?: true
@@ -141,6 +150,8 @@ export type LeadMaxAggregateInputType = {
   channel?: true
   propertyId?: true
   createdAt?: true
+  privateIntake?: true
+  handoffAt?: true
   protocol?: true
   requestId?: true
   source?: true
@@ -163,6 +174,9 @@ export type LeadCountAggregateInputType = {
   channel?: true
   propertyId?: true
   createdAt?: true
+  qualification?: true
+  privateIntake?: true
+  handoffAt?: true
   protocol?: true
   requestId?: true
   source?: true
@@ -272,6 +286,9 @@ export type LeadGroupByOutputType = {
   channel: $Enums.LeadChannel
   propertyId: string | null
   createdAt: Date
+  qualification: runtime.JsonValue | null
+  privateIntake: boolean
+  handoffAt: Date | null
   protocol: string | null
   requestId: string | null
   source: string
@@ -317,6 +334,9 @@ export type LeadWhereInput = {
   channel?: Prisma.EnumLeadChannelFilter<"Lead"> | $Enums.LeadChannel
   propertyId?: Prisma.StringNullableFilter<"Lead"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
+  qualification?: Prisma.JsonNullableFilter<"Lead">
+  privateIntake?: Prisma.BoolFilter<"Lead"> | boolean
+  handoffAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
   protocol?: Prisma.StringNullableFilter<"Lead"> | string | null
   requestId?: Prisma.StringNullableFilter<"Lead"> | string | null
   source?: Prisma.StringFilter<"Lead"> | string
@@ -343,6 +363,9 @@ export type LeadOrderByWithRelationInput = {
   channel?: Prisma.SortOrder
   propertyId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  qualification?: Prisma.SortOrderInput | Prisma.SortOrder
+  privateIntake?: Prisma.SortOrder
+  handoffAt?: Prisma.SortOrderInput | Prisma.SortOrder
   protocol?: Prisma.SortOrderInput | Prisma.SortOrder
   requestId?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrder
@@ -374,6 +397,9 @@ export type LeadWhereUniqueInput = Prisma.AtLeast<{
   channel?: Prisma.EnumLeadChannelFilter<"Lead"> | $Enums.LeadChannel
   propertyId?: Prisma.StringNullableFilter<"Lead"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
+  qualification?: Prisma.JsonNullableFilter<"Lead">
+  privateIntake?: Prisma.BoolFilter<"Lead"> | boolean
+  handoffAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
   source?: Prisma.StringFilter<"Lead"> | string
   intent?: Prisma.StringFilter<"Lead"> | string
   period?: Prisma.StringFilter<"Lead"> | string
@@ -398,6 +424,9 @@ export type LeadOrderByWithAggregationInput = {
   channel?: Prisma.SortOrder
   propertyId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  qualification?: Prisma.SortOrderInput | Prisma.SortOrder
+  privateIntake?: Prisma.SortOrder
+  handoffAt?: Prisma.SortOrderInput | Prisma.SortOrder
   protocol?: Prisma.SortOrderInput | Prisma.SortOrder
   requestId?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrder
@@ -428,6 +457,9 @@ export type LeadScalarWhereWithAggregatesInput = {
   channel?: Prisma.EnumLeadChannelWithAggregatesFilter<"Lead"> | $Enums.LeadChannel
   propertyId?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Lead"> | Date | string
+  qualification?: Prisma.JsonNullableWithAggregatesFilter<"Lead">
+  privateIntake?: Prisma.BoolWithAggregatesFilter<"Lead"> | boolean
+  handoffAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Lead"> | Date | string | null
   protocol?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
   requestId?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
   source?: Prisma.StringWithAggregatesFilter<"Lead"> | string
@@ -449,6 +481,9 @@ export type LeadCreateInput = {
   message: string
   channel?: $Enums.LeadChannel
   createdAt?: Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: boolean
+  handoffAt?: Date | string | null
   protocol?: string | null
   requestId?: string | null
   source?: string
@@ -474,6 +509,9 @@ export type LeadUncheckedCreateInput = {
   channel?: $Enums.LeadChannel
   propertyId?: string | null
   createdAt?: Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: boolean
+  handoffAt?: Date | string | null
   protocol?: string | null
   requestId?: string | null
   source?: string
@@ -497,6 +535,9 @@ export type LeadUpdateInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  handoffAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -522,6 +563,9 @@ export type LeadUncheckedUpdateInput = {
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   propertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  handoffAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -546,6 +590,9 @@ export type LeadCreateManyInput = {
   channel?: $Enums.LeadChannel
   propertyId?: string | null
   createdAt?: Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: boolean
+  handoffAt?: Date | string | null
   protocol?: string | null
   requestId?: string | null
   source?: string
@@ -567,6 +614,9 @@ export type LeadUpdateManyMutationInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  handoffAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -588,6 +638,9 @@ export type LeadUncheckedUpdateManyInput = {
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   propertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  handoffAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -620,6 +673,9 @@ export type LeadCountOrderByAggregateInput = {
   channel?: Prisma.SortOrder
   propertyId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  qualification?: Prisma.SortOrder
+  privateIntake?: Prisma.SortOrder
+  handoffAt?: Prisma.SortOrder
   protocol?: Prisma.SortOrder
   requestId?: Prisma.SortOrder
   source?: Prisma.SortOrder
@@ -646,6 +702,8 @@ export type LeadMaxOrderByAggregateInput = {
   channel?: Prisma.SortOrder
   propertyId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  privateIntake?: Prisma.SortOrder
+  handoffAt?: Prisma.SortOrder
   protocol?: Prisma.SortOrder
   requestId?: Prisma.SortOrder
   source?: Prisma.SortOrder
@@ -668,6 +726,8 @@ export type LeadMinOrderByAggregateInput = {
   channel?: Prisma.SortOrder
   propertyId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  privateIntake?: Prisma.SortOrder
+  handoffAt?: Prisma.SortOrder
   protocol?: Prisma.SortOrder
   requestId?: Prisma.SortOrder
   source?: Prisma.SortOrder
@@ -818,6 +878,9 @@ export type LeadCreateWithoutPropertyInput = {
   message: string
   channel?: $Enums.LeadChannel
   createdAt?: Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: boolean
+  handoffAt?: Date | string | null
   protocol?: string | null
   requestId?: string | null
   source?: string
@@ -841,6 +904,9 @@ export type LeadUncheckedCreateWithoutPropertyInput = {
   message: string
   channel?: $Enums.LeadChannel
   createdAt?: Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: boolean
+  handoffAt?: Date | string | null
   protocol?: string | null
   requestId?: string | null
   source?: string
@@ -894,6 +960,9 @@ export type LeadScalarWhereInput = {
   channel?: Prisma.EnumLeadChannelFilter<"Lead"> | $Enums.LeadChannel
   propertyId?: Prisma.StringNullableFilter<"Lead"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
+  qualification?: Prisma.JsonNullableFilter<"Lead">
+  privateIntake?: Prisma.BoolFilter<"Lead"> | boolean
+  handoffAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
   protocol?: Prisma.StringNullableFilter<"Lead"> | string | null
   requestId?: Prisma.StringNullableFilter<"Lead"> | string | null
   source?: Prisma.StringFilter<"Lead"> | string
@@ -915,6 +984,9 @@ export type LeadCreateWithoutOwnerInput = {
   message: string
   channel?: $Enums.LeadChannel
   createdAt?: Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: boolean
+  handoffAt?: Date | string | null
   protocol?: string | null
   requestId?: string | null
   source?: string
@@ -939,6 +1011,9 @@ export type LeadUncheckedCreateWithoutOwnerInput = {
   channel?: $Enums.LeadChannel
   propertyId?: string | null
   createdAt?: Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: boolean
+  handoffAt?: Date | string | null
   protocol?: string | null
   requestId?: string | null
   source?: string
@@ -987,6 +1062,9 @@ export type LeadCreateWithoutHistoryInput = {
   message: string
   channel?: $Enums.LeadChannel
   createdAt?: Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: boolean
+  handoffAt?: Date | string | null
   protocol?: string | null
   requestId?: string | null
   source?: string
@@ -1011,6 +1089,9 @@ export type LeadUncheckedCreateWithoutHistoryInput = {
   channel?: $Enums.LeadChannel
   propertyId?: string | null
   createdAt?: Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: boolean
+  handoffAt?: Date | string | null
   protocol?: string | null
   requestId?: string | null
   source?: string
@@ -1049,6 +1130,9 @@ export type LeadUpdateWithoutHistoryInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  handoffAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1073,6 +1157,9 @@ export type LeadUncheckedUpdateWithoutHistoryInput = {
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   propertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  handoffAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1095,6 +1182,9 @@ export type LeadCreateWithoutAlertInput = {
   message: string
   channel?: $Enums.LeadChannel
   createdAt?: Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: boolean
+  handoffAt?: Date | string | null
   protocol?: string | null
   requestId?: string | null
   source?: string
@@ -1119,6 +1209,9 @@ export type LeadUncheckedCreateWithoutAlertInput = {
   channel?: $Enums.LeadChannel
   propertyId?: string | null
   createdAt?: Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: boolean
+  handoffAt?: Date | string | null
   protocol?: string | null
   requestId?: string | null
   source?: string
@@ -1157,6 +1250,9 @@ export type LeadUpdateWithoutAlertInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  handoffAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1181,6 +1277,9 @@ export type LeadUncheckedUpdateWithoutAlertInput = {
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   propertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  handoffAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1203,6 +1302,9 @@ export type LeadCreateManyPropertyInput = {
   message: string
   channel?: $Enums.LeadChannel
   createdAt?: Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: boolean
+  handoffAt?: Date | string | null
   protocol?: string | null
   requestId?: string | null
   source?: string
@@ -1224,6 +1326,9 @@ export type LeadUpdateWithoutPropertyInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  handoffAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1247,6 +1352,9 @@ export type LeadUncheckedUpdateWithoutPropertyInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  handoffAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1270,6 +1378,9 @@ export type LeadUncheckedUpdateManyWithoutPropertyInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  handoffAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1292,6 +1403,9 @@ export type LeadCreateManyOwnerInput = {
   channel?: $Enums.LeadChannel
   propertyId?: string | null
   createdAt?: Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: boolean
+  handoffAt?: Date | string | null
   protocol?: string | null
   requestId?: string | null
   source?: string
@@ -1312,6 +1426,9 @@ export type LeadUpdateWithoutOwnerInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  handoffAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1336,6 +1453,9 @@ export type LeadUncheckedUpdateWithoutOwnerInput = {
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   propertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  handoffAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1359,6 +1479,9 @@ export type LeadUncheckedUpdateManyWithoutOwnerInput = {
   channel?: Prisma.EnumLeadChannelFieldUpdateOperationsInput | $Enums.LeadChannel
   propertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  qualification?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  privateIntake?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  handoffAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1411,6 +1534,9 @@ export type LeadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   channel?: boolean
   propertyId?: boolean
   createdAt?: boolean
+  qualification?: boolean
+  privateIntake?: boolean
+  handoffAt?: boolean
   protocol?: boolean
   requestId?: boolean
   source?: boolean
@@ -1438,6 +1564,9 @@ export type LeadSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   channel?: boolean
   propertyId?: boolean
   createdAt?: boolean
+  qualification?: boolean
+  privateIntake?: boolean
+  handoffAt?: boolean
   protocol?: boolean
   requestId?: boolean
   source?: boolean
@@ -1462,6 +1591,9 @@ export type LeadSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   channel?: boolean
   propertyId?: boolean
   createdAt?: boolean
+  qualification?: boolean
+  privateIntake?: boolean
+  handoffAt?: boolean
   protocol?: boolean
   requestId?: boolean
   source?: boolean
@@ -1486,6 +1618,9 @@ export type LeadSelectScalar = {
   channel?: boolean
   propertyId?: boolean
   createdAt?: boolean
+  qualification?: boolean
+  privateIntake?: boolean
+  handoffAt?: boolean
   protocol?: boolean
   requestId?: boolean
   source?: boolean
@@ -1499,7 +1634,7 @@ export type LeadSelectScalar = {
   ownerId?: boolean
 }
 
-export type LeadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "phone" | "email" | "message" | "channel" | "propertyId" | "createdAt" | "protocol" | "requestId" | "source" | "intent" | "period" | "stage" | "test" | "version" | "nextAt" | "firstReplyAt" | "ownerId", ExtArgs["result"]["lead"]>
+export type LeadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "phone" | "email" | "message" | "channel" | "propertyId" | "createdAt" | "qualification" | "privateIntake" | "handoffAt" | "protocol" | "requestId" | "source" | "intent" | "period" | "stage" | "test" | "version" | "nextAt" | "firstReplyAt" | "ownerId", ExtArgs["result"]["lead"]>
 export type LeadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   property?: boolean | Prisma.Lead$propertyArgs<ExtArgs>
   owner?: boolean | Prisma.Lead$ownerArgs<ExtArgs>
@@ -1536,6 +1671,9 @@ export type $LeadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      */
     propertyId: string | null
     createdAt: Date
+    qualification: runtime.JsonValue | null
+    privateIntake: boolean
+    handoffAt: Date | null
     protocol: string | null
     requestId: string | null
     source: string
@@ -1982,6 +2120,9 @@ export interface LeadFieldRefs {
   readonly channel: Prisma.FieldRef<"Lead", 'LeadChannel'>
   readonly propertyId: Prisma.FieldRef<"Lead", 'String'>
   readonly createdAt: Prisma.FieldRef<"Lead", 'DateTime'>
+  readonly qualification: Prisma.FieldRef<"Lead", 'Json'>
+  readonly privateIntake: Prisma.FieldRef<"Lead", 'Boolean'>
+  readonly handoffAt: Prisma.FieldRef<"Lead", 'DateTime'>
   readonly protocol: Prisma.FieldRef<"Lead", 'String'>
   readonly requestId: Prisma.FieldRef<"Lead", 'String'>
   readonly source: Prisma.FieldRef<"Lead", 'String'>

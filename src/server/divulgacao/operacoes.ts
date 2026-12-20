@@ -15,7 +15,9 @@ const conflict = () => new RequestError('A ficha ou a fila mudou. Atualize a car
 
 export async function authorize() {
   if (process.env.PROMOTION_DISABLED === '1') throw new RequestError('Central desativada.', 404)
-  return requireSession()
+  const actor = await requireSession()
+  if (!['operacao', 'corretor'].includes(actor.role)) throw new RequestError('Acesso restrito à divulgação.', 403)
+  return actor
 }
 
 function current(preview: Preview, data: Data) {

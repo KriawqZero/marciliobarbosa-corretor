@@ -1,3 +1,4 @@
+import { released } from "@/server/leads/desk";
 import { NextResponse } from 'next/server';
 import { env } from 'process';
 
@@ -48,9 +49,9 @@ export async function GET(req: Request) {
       }),
       prisma.property.count({ where: { featured: true } }),
       prisma.property.count({ where: { specialOpportunity: true } }),
-      prisma.lead.count({ where: { test: false } }),
-      prisma.lead.count({ where: { test: false, createdAt: { gte: last7Days } } }),
-      prisma.lead.count({ where: { test: false, createdAt: { gte: last30Days } } }),
+      prisma.lead.count({ where: { ...released, test: false } }),
+      prisma.lead.count({ where: { ...released, test: false, createdAt: { gte: last7Days } } }),
+      prisma.lead.count({ where: { ...released, test: false, createdAt: { gte: last30Days } } }),
     ]);
 
     return NextResponse.json({

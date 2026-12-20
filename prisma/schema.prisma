@@ -148,6 +148,9 @@ model Lead {
 
   createdAt   DateTime    @default(now())
 
+  qualification Json?
+  privateIntake Boolean @default(false)
+  handoffAt     DateTime?
   protocol     String? @unique
   requestId    String? @unique
   source       String @default("site")

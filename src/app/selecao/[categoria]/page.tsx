@@ -65,7 +65,13 @@ export default async function SelecaoPage({ params }: Props) {
             <p className="text-xs font-semibold uppercase tracking-widest text-azul-medio">Corumbá e Ladário · MS</p>
             <h1 className="mt-2 text-3xl font-bold text-azul-escuro sm:text-4xl">{categoria.titulo}</h1>
           </div>
-          <p className="text-sm text-slate-700">{BROKER_SIGNATURE}</p>
+          <div className="space-y-2">
+            <p className="text-sm text-slate-700">{BROKER_SIGNATURE}</p>
+            <Link href="/atendimento?ref=facebook" prefetch={false}
+              className="inline-flex min-h-11 items-center rounded-lg bg-azul-escuro px-4 py-2 text-sm font-semibold text-white hover:bg-azul-medio">
+              Pedir ajuda para escolher
+            </Link>
+          </div>
         </div>
         {!imoveis.length && <p className="py-5 text-slate-700">No momento, não há imóveis nesta seleção.</p>}
         <div className={cn('grid gap-6', !unico && 'sm:grid-cols-2', imoveis.length > 2 && 'lg:grid-cols-3')}>
