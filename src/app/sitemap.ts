@@ -62,8 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/imoveis`, lastModified: catalogLastModified },
     { url: `${SITE_URL}/sobre`, lastModified: new Date('2026-07-28') },
     { url: `${SITE_URL}/contato`, lastModified: new Date('2026-07-28') },
-    { url: `${SITE_URL}/privacidade`, lastModified: new Date('2026-12-19') },
-    { url: `${SITE_URL}/guia-de-visita`, lastModified: new Date('2026-12-20') },
+    { url: `${SITE_URL}/privacidade`, lastModified: new Date('2026-07-28') },
   ]
 
   const categoryPages: MetadataRoute.Sitemap = []

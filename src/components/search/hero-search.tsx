@@ -2,7 +2,6 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { getLeadSource } from '@/lib/lead-source'
 import {
   PURPOSE_OPTIONS,
   TYPE_OPTIONS,
@@ -22,9 +21,6 @@ export function HeroSearch() {
   const handleSubmit = (event: { preventDefault: () => void }) => {
     event.preventDefault()
     const params = new URLSearchParams()
-    const origin = new URLSearchParams(window.location.search)
-    const source = getLeadSource(origin.get('ref'), origin.get('utm_source'))
-    if (source) params.set('ref', source)
     if (finalidade) params.set('finalidade', finalidade)
     if (cidade) params.set('cidade', cidade)
     if (tipo) params.set('tipo', tipo)

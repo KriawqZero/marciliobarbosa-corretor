@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { CatalogLink } from '@/components/shared/catalog-link'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Container } from '@/components/layout/container'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
@@ -307,24 +307,19 @@ export default async function ImovelPage({ params }: PageProps) {
                   autoridade da página do imóvel para as páginas de catálogo,
                   que são as que disputam as buscas genéricas da região. */}
               <p className="mt-3 flex flex-wrap gap-x-2 gap-y-1 text-sm">
-                <CatalogLink
+                <Link
                   href={`/imoveis/${property.citySlug}`}
                   className="font-medium text-azul-escuro underline-offset-4 hover:underline"
                 >
                   Ver todos os imóveis em {property.city}
-                </CatalogLink>
+                </Link>
                 <span className="text-cinza-600">·</span>
-                <CatalogLink
+                <Link
                   href={`/imoveis/${CATEGORY_BY_TYPE[property.type]}`}
                   className="font-medium text-azul-escuro underline-offset-4 hover:underline"
                 >
                   Ver mais {TYPE_PLURAL[property.type]}
-                </CatalogLink>
-                <span className="text-cinza-600">·</span>
-                <CatalogLink href="/guia-de-visita" prefetch={false}
-                  className="font-medium text-azul-escuro underline-offset-4 hover:underline">
-                  O que conferir na visita
-                </CatalogLink>
+                </Link>
               </p>
             </div>
           </div>

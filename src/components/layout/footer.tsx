@@ -104,12 +104,6 @@ export function Footer() {
               Imóveis para Alugar
             </Link>
             <Link
-              href="/guia-de-visita"
-              className="text-sm text-white/70 transition-colors hover:text-white"
-            >
-              Guia de visita ao imóvel
-            </Link>
-            <Link
               href="/sobre"
               className="text-sm text-white/70 transition-colors hover:text-white"
             >

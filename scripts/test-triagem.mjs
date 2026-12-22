@@ -33,7 +33,6 @@ const input = {
 }
 const note = `Repasse conferido ${marker}`
 const requestIds = [input.requestId]
-const visitId = 'triagem-' + marker
 let child
 
 async function request(path, { method = 'GET', cookie, data, bearer, status = 200 } = {}) {
@@ -177,39 +176,6 @@ try {
   assert.equal(completed.firstReplyAt, answered.firstReplyAt)
   assert.equal(completed.nextAt, null)
   console.log('PASS resposta do corretor encerra o lembrete sem apagar a primeira resposta da triagem')
-  // Um formulário aberto antes de uma reserva não pode registrar uma visita obsoleta.
-  await db.query(`INSERT INTO "Property" (id, slug, title, purpose, type, city, "citySlug",
-    neighborhood, price, "shortDescription", "longDescription", "totalArea", "coverImageUrl",
-    tags, "siteVisible", status, "whatsappMessage", "updatedAt")
-    VALUES ($1,$1,'Casa de teste','venda','casa','corumba','corumba','Centro',275000,'Teste',
-      'Apenas teste',150,'/memory-fixtures/0.jpg','{}',true,'disponivel','Teste',now())`, [visitId])
-  const central = '/api/gestao/divulgacao'
-  const listing = (await (await request(central, { cookie: broker })).json()).items.find(i => i.id === visitId)
-  assert.ok(listing)
-  await request(central, { cookie: broker, method: 'POST', data: {
-    action: 'aprovar', id: visitId, version: listing.version, revision: listing.revision,
-    authorized: true, checked: true, channels: ['facebook'], days: 1, financing: 'desconhecido', release: true,
-  } })
-  const url = '/atendimento?ref=grupo&imovel=' + listing.code + '&pedido=visita'
-  assert.match(await (await request(url)).text(), /Ver fotos e detalhes/)
-  const visit = { ...input, intent: 'visita', source: 'grupo', qualification: { reference: listing.code },
-    email: `visita-${marker}@example.invalid`, requestId: randomUUID() }
-  requestIds.push(visit.requestId)
-  await submit(visit, 201)
-  const row = (await read(front)).items.find(i => i.qualification?.reference === listing.code)
-  assert.equal(row.priority, 'Pedido de visita')
-  assert.equal(row.source, 'grupo')
-  assert.equal(row.property.slug, visitId)
-  assert.ok(!(await read(broker)).items.some(i => i.id === row.id))
-  await db.query(`UPDATE "Property" SET status='reservado' WHERE id=$1`, [visitId])
-  assert.doesNotMatch(await (await request(url)).text(), /Ver fotos e detalhes/)
-  await submit(visit, 200)
-  for (const reference of [listing.code, 'MB99']) {
-    const requestId = randomUUID()
-    requestIds.push(requestId)
-    await submit({ ...visit, requestId, qualification: { reference } }, 409)
-  }
-  console.log('PASS visita vinculada por referência na triagem, sem duplicar nem aceitar imóvel reservado ou ausente')
   await intake(front, false)
   assert.equal((await (await request(leads + '/status')).json()).enabled, false)
   console.log('PASS repasse único com histórico, troca de acesso e pausa da triagem')
@@ -223,9 +189,6 @@ try {
   }
   try {
     await db.query('DELETE FROM "Lead" WHERE "requestId" = ANY($1::text[])', [requestIds])
-    await db.query('DELETE FROM "PromotionEvent" WHERE "propertyId" = $1', [visitId])
-    await db.query('DELETE FROM "Promotion" WHERE "propertyId" = $1', [visitId])
-    await db.query('DELETE FROM "Property" WHERE id = $1', [visitId])
     await db.query('DELETE FROM "LeadAccess" WHERE id = ANY($1::text[])', [accounts.map(a => a.id)])
     await db.query('DELETE FROM "User" WHERE email = ANY($1::text[])', [accounts.map(a => a.email)])
   } finally {

@@ -1,4 +1,4 @@
-import { CatalogLink } from '@/components/shared/catalog-link'
+import Link from 'next/link'
 import { Container } from '@/components/layout/container'
 import { HeroSearch } from '@/components/search/hero-search'
 import { HeroVideoBackground } from '@/components/sections/hero-video-background'
@@ -99,7 +99,7 @@ export function HeroSection({ counts }: { counts: CatalogCounts }) {
 
                 return (
                   <li key={shortcut.slug}>
-                    <CatalogLink
+                    <Link
                       href={`/imoveis/${shortcut.slug}`}
                       className={
                         isEmpty
@@ -111,7 +111,7 @@ export function HeroSection({ counts }: { counts: CatalogCounts }) {
                       <span className="text-xs tabular-nums opacity-70">
                         {count}
                       </span>
-                    </CatalogLink>
+                    </Link>
                   </li>
                 )
               })}

@@ -494,7 +494,8 @@ export async function POST(req: Request) {
 
     const property = await prisma.property.create({
       data: {
-        siteVisible: false,
+        // O app legado não envia siteVisible. Mantém a publicação anterior.
+        siteVisible: data.siteVisible !== false,
         slug,
         title,
         purpose,
@@ -586,6 +587,7 @@ export async function POST(req: Request) {
             });
 
             if (finalProperty) {
+              if (finalProperty.siteVisible) await revalidatePropertyRoutes([finalProperty.slug]);
               return NextResponse.json(
                 { property: serializeProperty(finalProperty) },
                 { status: 201 }
@@ -594,6 +596,7 @@ export async function POST(req: Request) {
           }
         }
 
+        if (updatedProperty.siteVisible) await revalidatePropertyRoutes([updatedProperty.slug]);
         return NextResponse.json(
           { property: serializeProperty(updatedProperty) },
           { status: 201 }
@@ -601,6 +604,7 @@ export async function POST(req: Request) {
       }
     }
 
+    if (property.siteVisible) await revalidatePropertyRoutes([property.slug]);
     return NextResponse.json(
       { property: serializeProperty(property) },
       { status: 201 }

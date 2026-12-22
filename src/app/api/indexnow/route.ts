@@ -34,7 +34,6 @@ export async function POST(req: Request) {
       '/imoveis',
       '/sobre',
       '/contato',
-      '/guia-de-visita',
       ...VALID_CATEGORIES.map((categoria) => `/imoveis/${categoria}`),
       ...properties.map((property) => `/imovel/${property.slug}`),
     ]
