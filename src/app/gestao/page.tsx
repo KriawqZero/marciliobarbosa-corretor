@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 
 export default async function Gestao() {
   const actor = await session()
-  return actor ? <Fila divulgacao={process.env.PROMOTION_DISABLED !== '1'} /> : <Login />
+  return actor ? <Fila /> : <Login />
 }

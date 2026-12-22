@@ -15,7 +15,7 @@ export async function GET(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    const actor = await requireSession()
-    return json(await setIntake(actor, (await body(req)).enabled))
+    const actor = await requireSession(true)
+    return json(await setIntake(actor.id, (await body(req)).enabled))
   } catch (error) { return failure(error) }
 }

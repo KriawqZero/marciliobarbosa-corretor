@@ -1,6 +1,4 @@
 import { body, failure, json, limit } from '@/server/leads/http'
-import { suggestions } from '@/server/leads/qualification'
-import { released } from '@/server/leads/desk'
 import { receive, validate } from '@/server/leads/intake'
 import { emailAlerts, notifySafely } from '@/server/leads/notify'
 import { requireSession } from '@/server/leads/session'
@@ -39,7 +37,7 @@ export async function GET(req: Request) {
     const propertyId = url.searchParams.get('propertyId');
     const search = url.searchParams.get('search');
 
-    const where: Record<string, unknown> = { test: false, AND: [released] };
+    const where: Record<string, unknown> = { test: false };
     if (isValidEnumValue(LeadChannel, channel)) {
       where.channel = channel;
     }
@@ -100,9 +98,6 @@ export async function POST(req: Request) {
     limit(req, 'contato', 8, input.phone || input.email || undefined)
     const result = await receive(input, test)
     if (!test && result.created && emailAlerts()) after(notifySafely)
-    // Falha na sugestão não invalida o pedido que já foi recebido.
-    const matches = !test && input.intent !== 'anunciar' && input.qualification
-      ? await suggestions(input.qualification, input.source).catch(() => []) : undefined
-    return json({ protocol: result.protocol, ...(matches && { matches }) }, result.created ? 201 : 200)
+    return json({ protocol: result.protocol }, result.created ? 201 : 200)
   } catch (error) { return failure(error) }
 }

@@ -69,19 +69,12 @@ export default function PrivacidadePage() {
                   No formulário, recebemos seu primeiro nome, o telefone ou
                   e-mail escolhido para retorno, sua preferência de horário,
                   o motivo do pedido e a mensagem que você decidir enviar.
-                  Você também pode indicar a referência, cidade, tipo de imóvel,
-                  faixa de preço e prazo de interesse. Não envie documentos ou dados bancários.
                 </li>
                 <li className="list-disc">
                   O pedido inclui um protocolo, a data e a hora, o imóvel de
                   interesse quando aplicável e o canal de origem indicado no
                   link do anúncio, quando reconhecido. Se você pedir ajuda numa
                   busca, pode revisar os filtros sugeridos na mensagem antes de enviar.
-                </li>
-                <li className="list-disc">
-                  O atendimento pelo Facebook e pelo Marketplace acontece na Meta.
-                  Ao abrir o formulário por esses canais, você escolhe o que enviar.
-                  O site não importa seu histórico de conversas.
                 </li>
                 <li className="list-disc">
                   Quando você envia uma mensagem pelo WhatsApp, a conversa e o
@@ -107,12 +100,6 @@ export default function PrivacidadePage() {
                 e acompanhar uma eventual negociação. O histórico de atendimento
                 registra etapas e horários. Enviar um pedido não inscreve você
                 em uma lista de publicidade.
-              </p>
-              <p className="mt-3">
-                A equipe de atendimento faz a triagem inicial e pode encaminhar o pedido
-                ao corretor com o histórico necessário. As preferências ajudam a organizar
-                o atendimento e sugerir imóveis disponíveis. Você pode pedir atendimento
-                sem preencher essas preferências. Não fazemos análise de crédito pelo formulário.
               </p>
               <p className="mt-3">
                 Seus dados{' '}
@@ -199,9 +186,8 @@ export default function PrivacidadePage() {
                 Segurança e serviços de terceiros
               </h2>
               <p>
-                O site usa HTTPS. A equipe de triagem recebe os dados de contato
-                e as mensagens dos formulários. O corretor pode consultar os
-                pedidos que a equipe encaminhar para ele. Quem acompanha
+                O site usa HTTPS. Na área de atendimento, apenas o corretor
+                tem acesso aos dados de contato e às mensagens. Quem acompanha
                 a operação vê totais, sem identificar os interessados. O painel
                 privado usa um cookie de sessão para autenticar o acesso.
               </p>

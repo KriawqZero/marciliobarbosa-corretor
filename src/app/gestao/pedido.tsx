@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
 import { cn } from '@/lib/utils'
-import { budgets, cities, kinds, timeframes, type Qualification } from '@/lib/qualificacao'
 
 const etapas = {
   novo: 'Novo',
@@ -45,10 +44,6 @@ export type Pedido = {
   nextAt: string | null
   createdAt: string
   firstReplyAt: string | null
-  qualification: Qualification | null
-  priority: string
-  handoffAt: string | null
-  privateIntake: boolean
   history: { stage: keyof typeof etapas; note: string | null; createdAt: string }[]
 }
 
@@ -61,36 +56,8 @@ function data(iso: string) {
   return horario.format(new Date(iso))
 }
 
-function Preferencias({ item }: { item: Pedido }) {
-  const q = item.qualification
-  const campos = [
-    ['Referência', q?.reference],
-    ['Cidade', q?.city && cities[q.city]],
-    ['Tipo de imóvel', q?.kind && kinds[q.kind]],
-    ['Faixa de preço', q?.budget && budgets[q.budget]],
-    ['Prazo', q?.timeframe && timeframes[q.timeframe]],
-  ].filter(([, value]) => value)
-  if (!campos.length && !item.priority) return null
-  return (
-    <section aria-label="Preferências do interessado" className="rounded-lg bg-slate-50 p-3">
-      {item.priority && <h3 className="font-semibold text-azul-escuro">{item.priority}</h3>}
-      {!!campos.length && <dl className="mt-2 grid gap-2 sm:grid-cols-2">
-        {campos.map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-xs text-slate-600">{label}</dt>
-            <dd className="font-medium text-azul-escuro">{value}</dd>
-          </div>
-        ))}
-      </dl>}
-    </section>
-  )
-}
-
 function sugestao(item: Pedido) {
-  const apresentacao = item.privateIntake && !item.handoffAt
-    ? 'Aqui é da equipe de atendimento do Marcilio Barbosa.'
-    : 'Aqui é o Marcílio, corretor de imóveis.'
-  const saudacao = `Olá, ${item.name.trim().split(/\s+/)[0]}! ${apresentacao}`
+  const saudacao = `Olá, ${item.name.trim().split(/\s+/)[0]}! Aqui é o Marcílio, corretor de imóveis.`
   const imovel = item.property ? ` sobre o anúncio “${item.property.title}”` : ''
   if (item.stage === 'visita_realizada') {
     return `${saudacao} O que achou da visita? Se algum detalhe não funcionou para você, posso ajudar a procurar outra opção.`
@@ -160,11 +127,10 @@ interface DetalhesProps {
   item: Pedido
   now: number
   busy: boolean
-  onHandoff?: (note: string) => Promise<void>
   onSave: (body: { stage: string; note: string; nextAt?: string | null }) => Promise<void>
 }
 
-export function Detalhes({ item, now, busy, onSave, onHandoff }: DetalhesProps) {
+export function Detalhes({ item, now, busy, onSave }: DetalhesProps) {
   const [stage, setStage] = useState<Pedido['stage']>(item.stage)
   const [note, setNote] = useState('')
   const [next, setNext] = useState('')
@@ -174,26 +140,6 @@ export function Detalhes({ item, now, busy, onSave, onHandoff }: DetalhesProps) 
   const encerrado = item.stage === 'encerrado' || item.stage === 'fechado'
   const disponivel = item.property?.status === 'disponivel'
   const visitaBloqueada = stage === 'visita_confirmada' && item.stage !== stage && !disponivel
-  const triagem = !!onHandoff && item.privateIntake && !item.test && !item.handoffAt
-  const podeRepassar = triagem && !!item.firstReplyAt && ['respondido', 'visita_solicitada'].includes(item.stage)
-  const aguardaResposta = !item.firstReplyAt || (item.handoffAt && ['novo', 'assumido'].includes(item.stage))
-  const mudouRetorno = stage !== item.stage || !!next || concluir
-
-  function permiteEtapa(key: string) {
-    if (key === item.stage) return true
-    if (key === 'novo') return false
-    if (!triagem) return true
-    if (encerrado) return key === 'assumido'
-    if (key === 'encerrado') return true
-    if (item.stage === 'novo') return key === 'assumido'
-    return key === 'respondido' || (key === 'visita_solicitada' && !!item.firstReplyAt)
-  }
-
-  function repassar() {
-    if (!podeRepassar || mudouRetorno || busy) return
-    const aviso = 'Repassar este atendimento ao corretor? Ele terá acesso ao contato, às preferências e a todo o histórico, incluindo as notas. O pedido sairá da sua fila.'
-    if (window.confirm(aviso)) void onHandoff?.(note.trim())
-  }
 
   async function salvar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -222,10 +168,8 @@ export function Detalhes({ item, now, busy, onSave, onHandoff }: DetalhesProps) 
         </div>
         <h2 className="text-2xl font-bold text-azul-escuro">{item.name}</h2>
         <p className="mt-1 text-slate-600">{intencoes[item.intent] ?? item.intent} · {item.source} · {data(item.createdAt)}</p>
-        {item.handoffAt && <p className="mt-1 font-medium text-azul-medio">Recebido da triagem em {data(item.handoffAt)}</p>}
       </div>
 
-      <Preferencias item={item} />
       {item.property && (
         <div>
           <Link className="font-semibold text-azul-medio underline underline-offset-4" target="_blank" rel="noreferrer" href={`/imovel/${item.property.slug}`}>
@@ -233,9 +177,9 @@ export function Detalhes({ item, now, busy, onSave, onHandoff }: DetalhesProps) 
           </Link>
         </div>
       )}
-      {!disponivel && (!triagem || !!item.property) && (
+      {!disponivel && (
         <p role="status" className="text-amber-900">
-          {item.property ? 'Imóvel indisponível.' : 'Sem imóvel vinculado disponível.'} {triagem ? 'Consulte alternativas.' : 'A confirmação de visita está bloqueada.'}
+          {item.property ? 'Imóvel indisponível.' : 'Sem imóvel vinculado disponível.'} A confirmação de visita está bloqueada.
         </p>
       )}
       <p className="whitespace-pre-wrap rounded-r-lg border-l-2 border-dourado bg-amber-50/60 p-3 leading-relaxed">{item.message}</p>
@@ -245,7 +189,7 @@ export function Detalhes({ item, now, busy, onSave, onHandoff }: DetalhesProps) 
           {item.phone && <a className={cn(botao, 'inline-flex items-center')} href={`tel:${item.phone.replace(/[^+\d]/g, '')}`}>Ligar · {item.phone}</a>}
           {item.email && <a className={cn(botao, 'max-w-full [overflow-wrap:anywhere]')} href={`mailto:${encodeURIComponent(item.email).replace('%40', '@')}`}>{item.email}</a>}
         </div>
-        {item.firstReplyAt && <p className="mt-2 text-xs text-slate-600">Primeira resposta{item.privateIntake && ' da triagem'} em {data(item.firstReplyAt)}</p>}
+        {item.firstReplyAt && <p className="mt-2 text-xs text-slate-600">Primeira resposta em {data(item.firstReplyAt)}</p>}
       </div>
       {!encerrado && <Resposta item={item} />}
 
@@ -258,7 +202,7 @@ export function Detalhes({ item, now, busy, onSave, onHandoff }: DetalhesProps) 
                 {encerrado ? 'Reabrir' : 'Assumir'}
               </button>
             )}
-            {aguardaResposta && !encerrado && permiteEtapa('respondido') && (
+            {!item.firstReplyAt && !encerrado && (
               <button type="button" className={botao} onClick={() => setStage('respondido')}>Já respondi</button>
             )}
             {!encerrado && <button type="button" className={botao} onClick={() => setStage('encerrado')}>Encerrar</button>}
@@ -267,7 +211,7 @@ export function Detalhes({ item, now, busy, onSave, onHandoff }: DetalhesProps) 
             <label className="min-w-0 font-medium">Etapa
               <select className={campo} value={stage} onChange={event => setStage(event.target.value as Pedido['stage'])}>
                 {Object.entries(etapas).map(([key, label]) => (
-                  permiteEtapa(key) ? (
+                  key !== 'novo' || item.stage === 'novo' ? (
                     <option key={key} value={key} disabled={key === 'visita_confirmada' && !disponivel}>{label}</option>
                   ) : null
                 ))}
@@ -292,25 +236,6 @@ export function Detalhes({ item, now, busy, onSave, onHandoff }: DetalhesProps) 
           <button className={destaque} disabled={visitaBloqueada || (stage === item.stage && !note.trim() && !concluir && (!next || finalizar))}>
             {busy ? 'Salvando…' : 'Salvar atendimento'}
           </button>
-          {triagem && !encerrado && (
-            <div className="space-y-2 border-t border-cinza-200 pt-3">
-              {podeRepassar ? (
-                <>
-                  <p className="text-sm text-slate-600">
-                    {mudouRetorno ? 'Salve a mudança de etapa ou de retorno antes do repasse.'
-                      : 'O corretor receberá o contato e o histórico na fila dele. Use a nota interna para resumir o que foi combinado.'}
-                  </p>
-                  <button className={botao} type="button" disabled={mudouRetorno} onClick={repassar}>Repassar ao corretor</button>
-                </>
-              ) : (
-                <p className="text-sm text-slate-600">
-                  {item.stage === 'novo'
-                    ? 'Selecione “Assumir” e salve para iniciar a triagem. O pedido fica com você até o repasse.'
-                    : 'Depois de falar com a pessoa, salve a etapa “Respondido” para liberar o repasse.'}
-                </p>
-              )}
-            </div>
-          )}
         </fieldset>
       </form>
 

@@ -1,5 +1,4 @@
 import type { NextConfig } from 'next'
-import { previousPropertySlugs } from './src/lib/legacy-property-slugs'
 
 const nextConfig: NextConfig = {
   images: {
@@ -30,11 +29,6 @@ const nextConfig: NextConfig = {
   // `/imoveis/`). Fixar a forma sem barra e redirecionar a outra evita que o
   // buscador trate as duas como conteúdo duplicado.
   trailingSlash: false,
-  async redirects() {
-    return Array.from(previousPropertySlugs, ([previous, current]) => ({
-      source: '/imovel/' + previous, destination: '/imovel/' + current, permanent: false,
-    }))
-  },
   async rewrites() {
     // A especificação do IndexNow recomenda a chave em `/{chave}.txt` na raiz.
     // Servir só `/indexnow-key.txt` e declarar `keyLocation` também é válido,
@@ -84,11 +78,6 @@ const nextConfig: NextConfig = {
             value: 'camera=(), microphone=(), geolocation=()',
           },
         ],
-      },
-      {
-        // A URL de integração funciona como credencial de leitura.
-        source: '/api/integracoes/creci/:path*',
-        headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
       },
       {
         // Imagens fixas do `public/`: a foto do corretor é a imagem de

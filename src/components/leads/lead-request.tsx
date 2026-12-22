@@ -6,15 +6,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { getLeadSource } from '@/lib/lead-source'
 import { BROKER_PHONE_DISPLAY, BROKER_PHONE_TEL } from '@/lib/constants'
-import { formatPrice } from '@/lib/format'
-import { budgets, cities, kinds, timeframes } from '@/lib/qualificacao'
 
 type Intent = 'visita' | 'duvida' | 'busca' | 'anunciar'
-type Match = { code: string; title: string; href: string; price: number }
 type Props =
   | { context: 'property'; propertyId: string }
   | { context: 'contact'; test: boolean }
-  | { context: 'triage'; reference?: string }
   | { context: 'search' | 'unavailable'; criteria: string }
 
 function currentSource() {
@@ -26,47 +22,6 @@ const fieldStyle = 'mt-1 block min-h-12 w-full rounded-lg border border-cinza-20
 const labelStyle = 'block text-sm font-medium text-cinza-900'
 const hours = 'De segunda a sexta, das 7h às 17h, e aos sábados, das 7h às 12h, no horário de MS.'
 
-function Choice({ name, label, options }: { name: string; label: string; options: Record<string, string> }) {
-  return (
-    <label className={labelStyle}>
-      {label}
-      <select className={fieldStyle} name={name}>
-        <option value="">Em aberto</option>
-        {Object.entries(options).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
-      </select>
-    </label>
-  )
-}
-
-function Interests({ intent, property }: { intent: Intent; property: boolean }) {
-  const fields = (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <Choice name="city" label="Cidade" options={cities} />
-      <Choice name="kind" label="Tipo de imóvel" options={kinds} />
-      {intent !== 'anunciar' && <Choice name="budget" label="Faixa de preço" options={budgets} />}
-      <Choice name="timeframe" label={intent === 'anunciar' ? 'Quando pretende anunciar?' : 'Qual é o seu prazo?'} options={timeframes} />
-    </div>
-  )
-  if (property) {
-    return (
-      <details className="rounded-lg bg-cinza-50 px-3 open:pb-3">
-        <summary className="cursor-pointer py-3 text-sm font-semibold text-azul-escuro">
-          Incluir preferências para outras opções (opcional)
-        </summary>
-        {fields}
-      </details>
-    )
-  }
-  return (
-    <fieldset className="min-w-0 border-y border-cinza-200 pb-4 pt-2">
-      <legend className="pr-2 text-sm font-semibold text-azul-medio">
-        {intent === 'anunciar' ? 'Sobre o seu imóvel' : 'Sobre a sua busca'} (opcional)
-      </legend>
-      {fields}
-    </fieldset>
-  )
-}
-
 export function ContactRequest() {
   const test = useSearchParams().get('teste') === '1'
   return <LeadRequest key={test ? 'test' : 'public'} context="contact" test={test} />
@@ -76,7 +31,7 @@ export function ContactRequest() {
 // fechado até o servidor confirmar que há atendimento para novos pedidos.
 export function LeadRequest(props: Props) {
   const test = props.context === 'contact' && props.test
-  const [source, setSource] = useState<string | null>()
+  const [enabled, setEnabled] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
     fetch(test ? '/api/leads/status?teste=1' : '/api/leads/status', {
@@ -86,37 +41,25 @@ export function LeadRequest(props: Props) {
     })
       .then(response => response.ok ? response.json() : null)
       .then(data => {
-        if (!controller.signal.aborted) {
-          setSource(data?.enabled === true && (data.test === true) === test ? currentSource() : null)
-        }
+        if (!controller.signal.aborted) setEnabled(data?.enabled === true && (data.test === true) === test)
       })
-      .catch(() => { if (!controller.signal.aborted) setSource(null) })
+      .catch(() => { /* Os contatos diretos continuam disponíveis. */ })
     return () => controller.abort()
   }, [test])
 
-  if (!source) {
-    if (props.context !== 'triage') return null
-    return (
-      <p role="status" className="mt-6 text-sm text-slate-700">
-        {source === null ? 'O formulário está indisponível no momento. Veja as outras formas de contato abaixo.' : 'Carregando formulário…'}
-      </p>
-    )
-  }
-  return <RequestForm {...props} source={source} />
+  if (!enabled) return null
+  return <RequestForm {...props} />
 }
 
-function RequestForm(props: Props & { source: string }) {
+function RequestForm(props: Props) {
   const test = props.context === 'contact' && props.test
   const onProperty = props.context === 'property'
   const onContact = props.context === 'contact'
-  const triage = props.context === 'triage'
-  const qualify = triage || (onProperty && ['facebook', 'messenger', 'marketplace'].includes(props.source))
   const [intent, setIntent] = useState<Intent | null>(onContact ? 'duvida' : onProperty ? null : 'busca')
   const [phone, setPhone] = useState(true)
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const [protocol, setProtocol] = useState('')
-  const [matches, setMatches] = useState<Match[]>([])
   const request = useRef<{ id: string; payload: string } | null>(null)
   const posting = useRef(false)
   const result = useRef<HTMLDivElement>(null)
@@ -141,16 +84,6 @@ function RequestForm(props: Props & { source: string }) {
       return
     }
 
-    const reference = read('reference').toUpperCase()
-    if (reference && !/^MB(?:\d{2}|[0-9A-F]{12})$/.test(reference)) {
-      setError('Confira a referência do anúncio, como MB14, ou deixe em branco.')
-      return
-    }
-    const qualification = Object.fromEntries(
-      ['city', 'kind', 'timeframe', 'budget'].filter(key => read(key)).map(key => [key, read(key)])
-    )
-    if (reference) qualification.reference = reference
-
     posting.current = true
     setSending(true)
     setError('')
@@ -164,7 +97,6 @@ function RequestForm(props: Props & { source: string }) {
         propertyId: props.context === 'property' ? props.propertyId : undefined,
         message: read('message') || undefined,
         source: currentSource(),
-        qualification: qualify && Object.keys(qualification).length ? qualification : undefined,
         website: read('website'),
       }
       // Uma resposta perdida pode ser reenviada sem criar um segundo atendimento.
@@ -185,7 +117,6 @@ function RequestForm(props: Props & { source: string }) {
         return
       }
       request.current = null
-      if (!test && Array.isArray(body.matches)) setMatches(body.matches)
       setProtocol(body.protocol)
     } catch {
       setError('Não foi possível confirmar o recebimento. Verifique a conexão e tente novamente.')
@@ -203,28 +134,13 @@ function RequestForm(props: Props & { source: string }) {
           <p>Pedido privado de teste. Nenhum aviso externo foi enviado.</p>
         ) : (
           <>
-            <p>A equipe recebeu seu pedido de retorno por {phone ? 'telefone' : 'e-mail'}.
+            <p>O corretor vai entrar em contato por {phone ? 'telefone' : 'e-mail'}.
               {intent === 'visita' && ' A visita ainda precisa ser confirmada.'}
             </p>
             <p className="mt-1">{hours}</p>
           </>
         )}
         <p className="mt-3 break-words font-semibold text-azul-escuro">Protocolo {protocol}</p>
-        {!!matches.length && (
-          <div className="mt-5 border-t border-verde/20 pt-4">
-            <h3 className="text-lg font-semibold text-azul-escuro">Imóveis que combinam com a sua busca</h3>
-            <ul className="mt-2 divide-y divide-verde/20">
-              {matches.map(match => (
-                <li key={match.code}>
-                  <Link href={match.href} prefetch={false} className="block py-3 font-medium text-azul-escuro hover:underline">
-                    <span className="block text-xs font-semibold tracking-wide">{match.code} · {formatPrice(match.price)}</span>
-                    {match.title} <span aria-hidden="true">→</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
       </div>
     )
   }
@@ -234,7 +150,7 @@ function RequestForm(props: Props & { source: string }) {
       <form onSubmit={submit} aria-busy={sending} method="post">
         <fieldset disabled={sending} className="min-w-0 space-y-4">
           <legend className="mb-3 font-heading text-xl font-bold text-azul-escuro">
-            {triage ? 'Como podemos ajudar?' : onContact ? 'Prefere receber um retorno?' : onProperty ? 'Interesse neste imóvel?' : 'Quer ajuda para encontrar outra opção?'}
+            {onContact ? 'Prefere que eu entre em contato?' : onProperty ? 'Interesse neste imóvel?' : 'Quer ajuda para encontrar outra opção?'}
           </legend>
 
           {test && (
@@ -259,35 +175,25 @@ function RequestForm(props: Props & { source: string }) {
             </div>
           )}
 
-          {(onContact || triage) && (
-            <div className={triage && intent !== 'anunciar' ? 'grid gap-3 sm:grid-cols-2' : ''}>
-              <label className={labelStyle}>
-                {triage ? 'Seu objetivo' : 'Como podemos ajudar?'}
-                <select name="intent" value={intent ?? ''} onChange={e => setIntent(e.target.value as Intent)} className={fieldStyle}>
-                  <option value="duvida">Tirar uma dúvida</option>
-                  <option value="busca">Encontrar um imóvel</option>
-                  <option value="anunciar">Anunciar meu imóvel</option>
-                </select>
-              </label>
-              {triage && intent !== 'anunciar' && (
-                <label className={labelStyle}>
-                  Referência do anúncio <span className="font-normal text-cinza-600">(opcional)</span>
-                  <input name="reference" autoComplete="off" autoCapitalize="characters" maxLength={14} placeholder="Ex. MB14"
-                    defaultValue={props.reference} className={fieldStyle} />
-                </label>
-              )}
-            </div>
+          {onContact && (
+            <label className={labelStyle}>
+              Como posso ajudar?
+              <select name="intent" value={intent ?? ''} onChange={e => setIntent(e.target.value as Intent)} className={fieldStyle}>
+                <option value="duvida">Tirar uma dúvida</option>
+                <option value="busca">Encontrar um imóvel</option>
+                <option value="anunciar">Anunciar meu imóvel</option>
+              </select>
+            </label>
           )}
 
           {intent && (
             <>
-              {intent === 'busca' && !triage && (
+              {intent === 'busca' && (
                 <p className="text-sm text-cinza-600">
                   {props.context === 'unavailable' && 'Este imóvel está indisponível. '}
-                  Conte o que procura para receber uma sugestão da equipe. Este pedido vale apenas para esta busca.
+                  Conte o que procura para receber uma sugestão do corretor. Este pedido vale apenas para esta busca.
                 </p>
               )}
-              {qualify && <Interests intent={intent} property={onProperty} />}
               <label className={labelStyle}>
                 Primeiro nome
                 <input name="name" required minLength={2} maxLength={80} autoComplete="given-name" className={fieldStyle} />
@@ -330,26 +236,25 @@ function RequestForm(props: Props & { source: string }) {
                   maxLength={1000}
                   rows={3}
                   defaultValue={'criteria' in props ? props.criteria : ''}
-                  placeholder={triage ? 'Informe o bairro ou conte o que é importante para você.' :
-                    intent === 'anunciar' ? 'Qual é o tipo, a cidade e o bairro do imóvel?' :
+                  placeholder={intent === 'anunciar' ? 'Qual é o tipo, a cidade e o bairro do imóvel?' :
                     intent === 'busca' ? 'Cidade, bairro, tipo de imóvel e faixa de preço' :
                       intent === 'visita' ? 'Quais dias seriam melhores para a visita?' : 'O que gostaria de saber?'}
                 />
               </label>
               <input type="text" name="website" tabIndex={-1} autoComplete="off" hidden aria-hidden="true" />
               <p className="text-sm text-cinza-600">
-                {hours} {intent === 'visita' && 'A visita depende de confirmação de disponibilidade.'}
+                {hours} {intent === 'visita' && 'O corretor vai confirmar a disponibilidade antes de marcar a visita.'}
               </p>
               <p className="text-xs leading-relaxed text-cinza-600">
-                Ao enviar, você autoriza a equipe e o corretor a usar seus dados para atender a este pedido. Não envie documentos ou dados bancários.{' '}
+                Ao enviar, você autoriza o uso dos seus dados para atender a este pedido.{' '}
                 <Link href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-medium text-azul-escuro underline underline-offset-2">
                   Política de Privacidade<span className="sr-only"> (abre em nova aba)</span>
                 </Link>
               </p>
               {error && (
                 <p role="alert" className="text-sm text-vermelho">
-                  {error}
-                  {!triage && <> Você também pode ligar para <a href={`tel:${BROKER_PHONE_TEL}`} className="underline">{BROKER_PHONE_DISPLAY}</a>.</>}
+                  {error} Você também pode ligar para{' '}
+                  <a href={`tel:${BROKER_PHONE_TEL}`} className="underline">{BROKER_PHONE_DISPLAY}</a>.
                 </p>
               )}
               <Button type="submit" className="w-full disabled:opacity-60 sm:w-auto">

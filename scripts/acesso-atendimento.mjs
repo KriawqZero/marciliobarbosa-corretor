@@ -7,8 +7,8 @@ import pg from 'pg'
 
 const [action, role] = process.argv.slice(2)
 if (!process.env.DATABASE_URL || !['convite','bloquear','desbloquear'].includes(action) ||
-    !['corretor','operacao','atendimento'].includes(role)) {
-  throw new Error('Informe DATABASE_URL e use convite, bloquear ou desbloquear com corretor, atendimento ou operacao.')
+    !['corretor','operacao'].includes(role)) {
+  throw new Error('Informe DATABASE_URL e use convite, bloquear ou desbloquear com corretor ou operacao.')
 }
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL })
 const directory = resolve('backups', 'acessos')
@@ -24,14 +24,14 @@ try {
       VALUES ($1,$2,$3,$4)
       ON CONFLICT (role) DO UPDATE SET "inviteHash"=$3, "inviteUntil"=$4
       WHERE "LeadAccess"."userId" IS NULL AND NOT "LeadAccess".disabled
-      RETURNING id`, [randomUUID(), role, digest, until.toISOString()])
+      RETURNING id`, [randomUUID(), role, digest, until])
     if (!saved.rowCount) throw new Error('Acesso já ativado ou bloqueado. Nenhuma alteração.')
     await mkdir(directory, { recursive: true, mode: 0o700 })
     const file = resolve(directory, role + '-' + Date.now() + '.txt')
     const url = process.env.LEAD_SITE_URL || 'https://marciliobarbosacorretor.com.br'
     const expires = until.toLocaleString('pt-BR', { timeZone: 'America/Campo_Grande' })
     const text = [
-      'USO PRIVADO  |  ' + (role === 'atendimento' ? 'Triagem · atendimento antes do repasse' : role === 'corretor' ? 'Corretor · dados dos clientes' : 'Operação · somente totais'),
+      'USO PRIVADO  |  ' + (role === 'corretor' ? 'Corretor · dados dos clientes' : 'Operação · somente totais'),
       'Válido até ' + expires + ' no horário de MS ou até o primeiro uso.',
       'Acesse ' + url + '/gestao e selecione “Primeiro acesso com código”.',
       'Crie seu acesso individual. Não compartilhe o arquivo nem use a senha do painel técnico.',

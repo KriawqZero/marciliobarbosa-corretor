@@ -95,7 +95,7 @@ function buildDescription(property: {
   const attributes = [
     property.bedrooms ? `${property.bedrooms} quartos` : null,
     property.bathrooms ? `${property.bathrooms} banheiros` : null,
-    (property.builtArea || property.totalArea) > 1 ? formatArea(property.builtArea || property.totalArea) : null,
+    formatArea(property.builtArea || property.totalArea),
   ].filter(Boolean)
 
   /// Sem bairro cadastrado a frase cai para a cidade. Escrever "no bairro A
@@ -105,7 +105,7 @@ function buildDescription(property: {
     ? `no bairro ${property.neighborhood}, ${property.city}-MS`
     : `em ${property.city}-MS`
 
-  return `${typeLabel} ${purposeLabel} ${local}${attributes.length ? ', ' + attributes.join(', ') : ''}. ${property.shortDescription} Fale direto com o corretor pelo WhatsApp.`.slice(
+  return `${typeLabel} ${purposeLabel} ${local}: ${attributes.join(', ')}. ${property.shortDescription} Fale direto com o corretor pelo WhatsApp.`.slice(
     0,
     300,
   )

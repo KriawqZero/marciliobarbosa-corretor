@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand, CopyObjectCommand, DeleteObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3'
+import { S3Client, PutObjectCommand, CopyObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3'
 import sharp from 'sharp'
 
 const endpoint = process.env.AWS_ENDPOINT_URL
@@ -114,26 +114,4 @@ export function generateTempPath(filename: string, tempId: string): string {
 
 export function generateFinalPath(filename: string, propertyId: string): string {
   return `properties/${propertyId}/${filename}`
-}
-
-// Manutenção em lote. Não usar moveObject, pois a reversão depende das chaves antigas.
-export function photoCopyStorage() {
-  if (!bucket) throw new Error('Bucket ausente')
-  const client = getClient()
-  const Bucket = bucket
-  return {
-    async listedObjects(prefix: string) {
-      const list = await client.send(new ListObjectsV2Command({ Bucket, Prefix: prefix }))
-      if (list.IsTruncated || list.KeyCount == null || list.KeyCount !== (list.Contents?.length ?? 0))
-        throw new Error('Listagem incompleta')
-      return list.Contents ?? []
-    },
-    async copyMissing(src: string, dest: string, eTag: string) {
-      await client.send(new CopyObjectCommand({
-        Bucket, Key: dest, CopySource: Bucket + '/' + src,
-        CopySourceIfMatch: eTag, IfNoneMatch: '*',
-      }))
-    },
-    close: () => client.destroy(),
-  }
 }

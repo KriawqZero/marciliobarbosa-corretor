@@ -1,6 +1,6 @@
 export const leadSources = new Set([
-  'facebook', 'messenger', 'marketplace', 'grupo', 'google', 'creci', 'buskaza', 'olx', 'placa',
-  'indicacao', 'instagram', 'zap', 'vivareal', 'whatsapp', 'site',
+  'facebook', 'grupo', 'google', 'creci', 'buskaza', 'olx', 'placa',
+  'indicacao', 'instagram', 'zap', 'vivareal', 'site',
 ])
 
 // A mesma seleção vale para searchParams no servidor e URLSearchParams no navegador.

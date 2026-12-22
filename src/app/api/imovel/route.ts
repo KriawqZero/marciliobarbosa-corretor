@@ -1,6 +1,4 @@
-import { previousPropertySlugs } from "@/lib/legacy-property-slugs";
 import { NextResponse } from "next/server";
-import { gallery, invalidate } from "@/server/divulgacao/versao";
 import { env } from "process";
 import {
   PropertyCity,
@@ -209,7 +207,6 @@ function serializeProperty(property: {
   bathrooms: number | null;
   parkingSpaces: number | null;
   totalArea: number;
-  hideArea: boolean;
   builtArea: number | null;
   coverImageUrl: string;
   featured: boolean;
@@ -222,13 +219,12 @@ function serializeProperty(property: {
   images?: Array<{
     id: string;
     src: string;
-    hidden: boolean;
     alt: string;
     width: number;
     height: number;
     sortOrder: number;
   }>;
-}, publicView = false) {
+}) {
   return {
     id: property.id,
     slug: property.slug,
@@ -246,15 +242,15 @@ function serializeProperty(property: {
     bedrooms: property.bedrooms,
     bathrooms: property.bathrooms,
     parkingSpaces: property.parkingSpaces,
-    totalArea: publicView && property.hideArea ? null : property.totalArea,
-    builtArea: publicView && property.hideArea ? null : property.builtArea,
+    totalArea: property.totalArea,
+    builtArea: property.builtArea,
     coverImage: property.coverImageUrl,
     featured: property.featured,
     specialOpportunity: property.specialOpportunity,
     tags: property.tags,
     status: property.status,
     whatsappMessage: property.whatsappMessage,
-    gallery: property.images?.filter(img => !publicView || !img.hidden).map((img) => ({
+    gallery: property.images?.map((img) => ({
       id: img.id,
       src: img.src,
       alt: img.alt,
@@ -279,15 +275,11 @@ export async function GET(req: Request) {
     const prisma = requirePrisma();
     const url = new URL(req.url);
     const id = url.searchParams.get("id");
-    const requestedSlug = url.searchParams.get("slug");
-    const slug = requestedSlug && (previousPropertySlugs.get(requestedSlug) ?? requestedSlug);
+    const slug = url.searchParams.get("slug");
 
-    const visibility = isAuthorized(req) ? {} : { siteVisible: true };
-    const headers = { "Cache-Control": "private, no-store", Vary: "Authorization" };
     if (id || slug) {
       const property = await prisma.property.findFirst({
         where: {
-          ...visibility,
           ...(id ? { id } : {}),
           ...(slug ? { slug } : {}),
         },
@@ -305,7 +297,7 @@ export async function GET(req: Request) {
         );
       }
 
-      return NextResponse.json({ property: serializeProperty(property, !isAuthorized(req)) }, { headers });
+      return NextResponse.json({ property: serializeProperty(property) });
     }
 
     const purpose = url.searchParams.get("purpose");
@@ -330,7 +322,7 @@ export async function GET(req: Request) {
         ? Math.min(Math.floor(rawLimit), 100)
         : 20;
 
-    const where: Record<string, unknown> = { ...visibility };
+    const where: Record<string, unknown> = {};
 
     if (isValidEnumValue(PropertyPurpose, purpose)) where.purpose = purpose;
     if (isValidEnumValue(PropertyType, type)) where.type = type;
@@ -388,8 +380,8 @@ export async function GET(req: Request) {
       pages,
       hasPrev,
       hasNext,
-      properties: properties.map(p => serializeProperty(p, !isAuthorized(req))),
-    }, { headers });
+      properties: properties.map(serializeProperty),
+    });
   } catch (error) {
     console.error(error);
     return NextResponse.json(
@@ -494,7 +486,7 @@ export async function POST(req: Request) {
 
     const property = await prisma.property.create({
       data: {
-        // O app legado não envia siteVisible. Mantém a publicação anterior.
+        // O app legado publica ao cadastrar e não envia este campo.
         siteVisible: data.siteVisible !== false,
         slug,
         title,
@@ -587,7 +579,7 @@ export async function POST(req: Request) {
             });
 
             if (finalProperty) {
-              if (finalProperty.siteVisible) await revalidatePropertyRoutes([finalProperty.slug]);
+              await revalidatePropertyRoutes([finalProperty.slug]);
               return NextResponse.json(
                 { property: serializeProperty(finalProperty) },
                 { status: 201 }
@@ -596,7 +588,7 @@ export async function POST(req: Request) {
           }
         }
 
-        if (updatedProperty.siteVisible) await revalidatePropertyRoutes([updatedProperty.slug]);
+        await revalidatePropertyRoutes([updatedProperty.slug]);
         return NextResponse.json(
           { property: serializeProperty(updatedProperty) },
           { status: 201 }
@@ -604,7 +596,7 @@ export async function POST(req: Request) {
       }
     }
 
-    if (property.siteVisible) await revalidatePropertyRoutes([property.slug]);
+    await revalidatePropertyRoutes([property.slug]);
     return NextResponse.json(
       { property: serializeProperty(property) },
       { status: 201 }
@@ -642,7 +634,7 @@ export async function PUT(req: Request) {
         ...(isNonEmptyString(data.id) ? { id: data.id } : {}),
         ...(isNonEmptyString(data.slug) ? { slug: data.slug } : {}),
       },
-      select: { id: true, slug: true, siteVisible: true },
+      select: { id: true, slug: true },
     });
 
     if (!existing) {
@@ -678,69 +670,64 @@ export async function PUT(req: Request) {
       ? await canonicalNeighborhood(String(data.neighborhood), data.citySlug)
       : undefined;
 
-    const property = await prisma.$transaction(async (tx) => {
-      // O app recria as linhas da galeria mesmo se a foto não mudar.
-      const hidden = await tx.propertyImage.findMany({
-        where: { propertyId: existing.id, hidden: true }, select: { src: true },
-      });
-      const blocked = new Set(hidden.map(i => i.src));
-      if (data.coverImageUrl && blocked.has(data.coverImageUrl)) {
-        throw new Error("Capa retirada de circulação.");
-      }
-      const updated = await tx.property.update({
-        include: gallery,
-        where: { id: existing.id },
-        data: {
-          ...(isNonEmptyString(data.slug) ? { slug: data.slug } : {}),
-          ...(isNonEmptyString(data.title) ? { title: data.title } : {}),
-          ...(data.purpose ? { purpose: data.purpose } : {}),
-          ...(data.type ? { type: data.type } : {}),
-          ...(data.city ? { city: data.city } : {}),
-          ...(isNonEmptyString(data.citySlug) ? { citySlug: data.citySlug } : {}),
-          ...(neighborhood ? { neighborhood } : {}),
-          ...(Number.isFinite(data.price) ? { price: Number(data.price) } : {}),
-          ...(data.priceSuffix !== undefined ? { priceSuffix: data.priceSuffix } : {}),
-          ...(data.priceNote !== undefined ? { priceNote: data.priceNote } : {}),
-          ...(isNonEmptyString(data.shortDescription)
-            ? { shortDescription: data.shortDescription }
-            : {}),
-          ...(isNonEmptyString(data.longDescription)
-            ? { longDescription: data.longDescription }
-            : {}),
-          ...(data.bedrooms !== undefined ? { bedrooms: data.bedrooms } : {}),
-          ...(data.bathrooms !== undefined ? { bathrooms: data.bathrooms } : {}),
-          ...(data.parkingSpaces !== undefined
-            ? { parkingSpaces: data.parkingSpaces }
-            : {}),
-          ...(Number.isFinite(data.totalArea)
-            ? { totalArea: Number(data.totalArea) }
-            : {}),
-          ...(data.builtArea !== undefined ? { builtArea: data.builtArea } : {}),
-          ...(isNonEmptyString(data.coverImageUrl)
-            ? { coverImageUrl: data.coverImageUrl }
-            : {}),
-          ...(data.featured !== undefined ? { featured: data.featured } : {}),
-          ...(data.specialOpportunity !== undefined
-            ? { specialOpportunity: data.specialOpportunity }
-            : {}),
-          ...(Array.isArray(data.tags) ? { tags: data.tags } : {}),
-          ...(data.status ? { status: data.status } : {}),
-          ...(isNonEmptyString(data.whatsappMessage)
-            ? { whatsappMessage: data.whatsappMessage }
-            : {}),
-          ...(normalizedImages
-            ? {
-                images: {
-                  deleteMany: {},
-                  create: normalizedImages.map(img => ({ ...img, hidden: blocked.has(img.src) })),
-                },
-              }
-            : {}),
-        },
-      });
+    await prisma.property.update({
+      where: { id: existing.id },
+      data: {
+        ...(isNonEmptyString(data.slug) ? { slug: data.slug } : {}),
+        ...(isNonEmptyString(data.title) ? { title: data.title } : {}),
+        ...(data.purpose ? { purpose: data.purpose } : {}),
+        ...(data.type ? { type: data.type } : {}),
+        ...(data.city ? { city: data.city } : {}),
+        ...(isNonEmptyString(data.citySlug) ? { citySlug: data.citySlug } : {}),
+        ...(neighborhood ? { neighborhood } : {}),
+        ...(Number.isFinite(data.price) ? { price: Number(data.price) } : {}),
+        ...(data.priceSuffix !== undefined ? { priceSuffix: data.priceSuffix } : {}),
+        ...(data.priceNote !== undefined ? { priceNote: data.priceNote } : {}),
+        ...(isNonEmptyString(data.shortDescription)
+          ? { shortDescription: data.shortDescription }
+          : {}),
+        ...(isNonEmptyString(data.longDescription)
+          ? { longDescription: data.longDescription }
+          : {}),
+        ...(data.bedrooms !== undefined ? { bedrooms: data.bedrooms } : {}),
+        ...(data.bathrooms !== undefined ? { bathrooms: data.bathrooms } : {}),
+        ...(data.parkingSpaces !== undefined
+          ? { parkingSpaces: data.parkingSpaces }
+          : {}),
+        ...(Number.isFinite(data.totalArea)
+          ? { totalArea: Number(data.totalArea) }
+          : {}),
+        ...(data.builtArea !== undefined ? { builtArea: data.builtArea } : {}),
+        ...(isNonEmptyString(data.coverImageUrl)
+          ? { coverImageUrl: data.coverImageUrl }
+          : {}),
+        ...(data.featured !== undefined ? { featured: data.featured } : {}),
+        ...(data.specialOpportunity !== undefined
+          ? { specialOpportunity: data.specialOpportunity }
+          : {}),
+        ...(Array.isArray(data.tags) ? { tags: data.tags } : {}),
+        ...(data.status ? { status: data.status } : {}),
+        ...(isNonEmptyString(data.whatsappMessage)
+          ? { whatsappMessage: data.whatsappMessage }
+          : {}),
+        ...(normalizedImages
+          ? {
+              images: {
+                deleteMany: {},
+                create: normalizedImages,
+              },
+            }
+          : {}),
+      },
+    });
 
-      await invalidate(tx, existing.id, updated);
-      return updated;
+    const property = await prisma.property.findUnique({
+      where: { id: existing.id },
+      include: {
+        images: {
+          orderBy: { sortOrder: "asc" },
+        },
+      },
     });
 
     // O slug pode ter mudado nesta edição. Revalidar os dois caminhos: o antigo
@@ -748,15 +735,12 @@ export async function PUT(req: Request) {
     const affectedSlugs = Array.from(
       new Set([existing.slug, property?.slug].filter(Boolean) as string[])
     );
-    if (existing.siteVisible) await revalidatePropertyRoutes(affectedSlugs);
+    await revalidatePropertyRoutes(affectedSlugs);
 
     return NextResponse.json({
       property: property ? serializeProperty(property) : null,
     });
   } catch (error) {
-    if (error instanceof Error && error.message === "Capa retirada de circulação.") {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
     console.error(error);
     return NextResponse.json(
       {
@@ -800,7 +784,7 @@ export async function DELETE(req: Request) {
         ...(isNonEmptyString(id) ? { id } : {}),
         ...(isNonEmptyString(slug) ? { slug } : {}),
       },
-      select: { id: true, slug: true, siteVisible: true },
+      select: { id: true, slug: true },
     });
 
     if (!existing) {
@@ -810,15 +794,12 @@ export async function DELETE(req: Request) {
       );
     }
 
-    await prisma.$transaction(async (tx) => {
-      await tx.property.delete({ where: { id: existing.id } });
-      await invalidate(tx, existing.id);
-    });
+    await prisma.property.delete({ where: { id: existing.id } });
 
     // A URL removida também é notificada: é assim que o buscador descobre que
     // deve tirar o anúncio do índice em vez de continuar mandando visita para
     // uma página que agora é 404.
-    if (existing.siteVisible) await revalidatePropertyRoutes([existing.slug]);
+    await revalidatePropertyRoutes([existing.slug]);
 
     return NextResponse.json({ message: "Imóvel removido com sucesso." });
   } catch (error) {

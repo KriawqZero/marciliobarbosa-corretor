@@ -318,12 +318,12 @@ export function buildPropertyJsonLd(property: Property): JsonLdObject {
         }
       : undefined,
     additionalProperty: [
-      ...(property.totalArea > 1 ? [{
+      {
         '@type': 'PropertyValue',
         name: 'Área total do terreno',
         value: property.totalArea,
         unitCode: 'MTK',
-      }] : []),
+      },
       /// Bairro só entra na lista quando existe de fato. Deixar a entrada com o
       /// valor vazio não resolve: `pruneEmpty` tira o campo `value`, mas o
       /// objeto sobrevive por causa do `name`, e o buscador lê um atributo

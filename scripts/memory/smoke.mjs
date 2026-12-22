@@ -104,23 +104,14 @@ try {
     await get('/_next/image?url=%2Fmemory-fixtures%2F0.jpg&w=3840&q=75', {}, 400)
     await get('/_next/image?url=%2Fmemory-fixtures%2F0.jpg&w=640&q=90', {}, 400)
   })
-  await check('new properties are private drafts', async () => {
+  await check('property creation and public cache invalidation', async () => {
     const body = JSON.stringify({ title: 'Casa memory smoke recém criada', purpose: 'venda',
       type: 'casa', city: 'corumba', price: 311111, coverImageUrl: '/memory-fixtures/0.jpg' })
     await get('/api/imovel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }, 401)
     const payload = await (await get('/api/imovel', { method: 'POST', headers: jsonHeaders, body }, 201)).json()
     propertyId = payload.property.id
     assert.ok(propertyId)
-    await get(`/api/imovel?id=${propertyId}`, {}, 404)
-    await get(`/api/imovel?slug=${payload.property.slug}`, {}, 404)
-    await get(`/api/imovel?id=${propertyId}`, { headers: token })
-    assert.ok(!(await (await get('/')).text()).includes(payload.property.title))
-    for (const path of ['/sitemap.xml', '/feed.xml', '/imoveis', '/api/imovel?limit=100']) {
-      assert.ok(!(await (await get(path)).text()).includes(payload.property.slug), path)
-    }
-    await get('/imovel/' + payload.property.slug, {}, 404)
-    // Exercitar também o fluxo antigo de edição de um imóvel já público.
-    await db.query('UPDATE "Property" SET "siteVisible" = true WHERE id = $1', [propertyId])
+    await eventuallyText('/', 'Casa memory smoke recém criada')
   })
   await check('property update and immediate API consistency', async () => {
     const body = JSON.stringify({ id: propertyId, title: 'Casa memory smoke editada', price: 399999 })
